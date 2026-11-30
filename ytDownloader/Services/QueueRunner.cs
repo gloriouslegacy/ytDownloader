@@ -11,7 +11,7 @@ namespace ytDownloader.Services
     /// <summary>
     /// 큐 순차 실행 상태 기계 (design D2, F1·F2·F3). IDownloader 에만 의존한다.
     /// UI 스레드 전용(design D2): 생성·호출·이벤트 모두 그 스레드. 실행 루프는 하나뿐이라 '진행' 항목은 최대 1개(Q1),
-    /// 진행 이벤트는 Progress&lt;T&gt; 가 생성 스레드(UI)로 보낸다. 상태가 바뀌면 PropertyChanged(전체)로 Summary·IsPaused·HasUnfinished 를 알린다.
+    /// 진행 이벤트는 Progress&lt;T&gt; 가 생성 스레드(UI)로 보낸다. 상태가 바뀌면 PropertyChanged(전체)로 Summary·IsPaused·IsHeld·HasUnfinished 를 알린다.
     /// </summary>
     public sealed class QueueRunner : INotifyPropertyChanged
     {
@@ -26,6 +26,7 @@ namespace ytDownloader.Services
         private StopIntent _intent;
         private bool _looping;
         private bool _isPaused;
+        private int _holds;
 
         public QueueRunner(IDownloader downloader) => _downloader = downloader;
 
@@ -55,6 +56,9 @@ namespace ytDownloader.Services
                 Changed();
             }
         }
+
+        /// <summary>도구 설치 중 보류됨(F2 "도구 설치 중 대기", 요약 줄 Queue_Held). Hold 횟수만큼 Release 해야 풀린다</summary>
+        public bool IsHeld => _holds > 0;
 
         /// <summary>대기·진행·일시 중지됨 항목이 있음</summary>
         public bool HasUnfinished => Items.Any(i => i.IsActive);
@@ -142,6 +146,25 @@ namespace ytDownloader.Services
             RunLoop();
         }
 
+        /// <summary>도구 설치 시작(design D2·F2): 보류 중엔 다음 항목을 시작하지 않는다. 진행 중 항목은 그대로 끝까지 받는다</summary>
+        public void Hold()
+        {
+            _holds++;
+            Trace.TraceInformation($"queue_hold holds={_holds}");
+            Changed();
+        }
+
+        /// <summary>도구 설치 끝(성공·실패 무관): 마지막 보류가 풀리면 일시정지가 아닌 한 다음 항목을 시작한다. 보류가 없으면 무시</summary>
+        public void Release()
+        {
+            if (_holds == 0)
+                return;
+            _holds--;
+            Trace.TraceInformation($"queue_release holds={_holds}");
+            Changed();
+            RunLoop();
+        }
+
         /// <summary>F3 완료 항목 정리: '완료'만 제거</summary>
         public void ClearFinished()
         {
@@ -180,7 +203,7 @@ namespace ytDownloader.Services
         }
 
         private QueueItem? Next() =>
-            IsPaused ? null
+            IsPaused || IsHeld ? null
             : Items.FirstOrDefault(i => i.State == QueueItemState.Paused) ?? Items.FirstOrDefault(i => i.State == QueueItemState.Waiting);
 
         private async Task RunItemAsync(QueueItem item)
