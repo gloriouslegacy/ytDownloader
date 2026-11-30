@@ -1,0 +1,84 @@
+<Window
+    x:Class="ytDownloader.SettingsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:settings="clr-namespace:ytDownloader.Views.Settings"
+    xmlns:views="clr-namespace:ytDownloader.Views"
+    Title="{DynamicResource Settings_WindowTitle}"
+    Width="640"
+    Height="560"
+    Background="{DynamicResource WindowBackgroundBrush}"
+    Foreground="{DynamicResource PrimaryTextBrush}"
+    Icon="Assets/logo.png"
+    ResizeMode="NoResize"
+    WindowStartupLocation="CenterOwner">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TabControl
+            x:Name="tabs"
+            Background="{DynamicResource WindowBackgroundBrush}"
+            BorderBrush="{DynamicResource BorderBrush}">
+            <TabItem Header="{DynamicResource Settings_Tab_General}">
+                <settings:GeneralTab x:Name="generalTab" />
+            </TabItem>
+
+            <!--  다운로드 기본값(F6): 저장 폴더 없음(일반 탭에서 편집, design D4). 체크·콤보는 즉시, 텍스트는 포커스 잃음·Enter 에 저장  -->
+            <TabItem Header="{DynamicResource Settings_Tab_Defaults}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14">
+                        <TextBlock
+                            Margin="0,0,0,8"
+                            FontSize="12"
+                            Foreground="{DynamicResource SecondaryTextBrush}"
+                            Text="{DynamicResource Settings_DefaultsHint}"
+                            TextWrapping="Wrap" />
+                        <views:DownloadOptionsEditor
+                            x:Name="defaultsEditor"
+                            LostFocus="Defaults_Changed"
+                            PreviewKeyDown="Defaults_PreviewKeyDown"
+                            Selector.SelectionChanged="Defaults_Changed"
+                            ShowSavePath="False"
+                            ToggleButton.Checked="Defaults_Changed"
+                            ToggleButton.Unchecked="Defaults_Changed" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!--  도구(F7): 9단계 ToolsTab 자리  -->
+            <TabItem Header="{DynamicResource Settings_Tab_Tools}" />
+
+            <TabItem x:Name="aboutTab" Header="{DynamicResource Settings_Tab_About}">
+                <settings:AboutView x:Name="aboutView" />
+            </TabItem>
+        </TabControl>
+
+        <!--  하단: 상태 줄(저장 실패 등) + 닫기 하나(F6)  -->
+        <Border
+            Grid.Row="1"
+            Padding="14,8"
+            Background="{DynamicResource PrimaryBackgroundBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="0,1,0,0">
+            <DockPanel>
+                <Button
+                    MinWidth="80"
+                    Click="Close_Click"
+                    Content="{DynamicResource Button_Close}"
+                    DockPanel.Dock="Right"
+                    IsCancel="True" />
+                <TextBlock
+                    x:Name="txtStatus"
+                    Margin="0,0,8,0"
+                    VerticalAlignment="Center"
+                    FontSize="12"
+                    Foreground="{DynamicResource SecondaryTextBrush}"
+                    TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

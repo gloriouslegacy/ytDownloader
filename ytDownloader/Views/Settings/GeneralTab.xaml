@@ -1,0 +1,89 @@
+<UserControl
+    x:Class="ytDownloader.Views.Settings.GeneralTab"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  F6 일반 탭(prototype/settings.html #general): 화면(언어·테마) / 알림 / 기본 저장 폴더. 바꾸면 바로 저장·적용  -->
+    <StackPanel Margin="10">
+        <StackPanel.Resources>
+            <Style x:Key="GroupHeader" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,10,0,6" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            </Style>
+            <Style x:Key="FieldLabel" TargetType="TextBlock">
+                <Setter Property="Width" Value="80" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            </Style>
+            <Style x:Key="Hint" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,4,0,0" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+            </Style>
+            <Style TargetType="RadioButton">
+                <Setter Property="Margin" Value="0,0,14,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            </Style>
+        </StackPanel.Resources>
+
+        <!--  화면: 언어(값 = Tag ko/en), 테마(값 = Tag System/Light/Dark)  -->
+        <TextBlock Style="{StaticResource GroupHeader}" Text="{DynamicResource Settings_Group_Display}" />
+        <StackPanel Margin="0,0,0,6" Orientation="Horizontal">
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Settings_Language}" />
+            <ComboBox
+                Name="cmbLanguage"
+                Width="160"
+                SelectionChanged="cmbLanguage_SelectionChanged">
+                <ComboBoxItem Content="{DynamicResource Settings_Language_Korean}" Tag="ko" />
+                <ComboBoxItem Content="{DynamicResource Settings_Language_English}" Tag="en" />
+            </ComboBox>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Settings_Theme}" />
+            <RadioButton
+                Name="rbThemeSystem"
+                Click="rbTheme_Click"
+                Content="{DynamicResource Settings_Theme_System}"
+                GroupName="Theme"
+                Tag="System" />
+            <RadioButton
+                Name="rbThemeLight"
+                Click="rbTheme_Click"
+                Content="{DynamicResource Settings_Theme_Light}"
+                GroupName="Theme"
+                Tag="Light" />
+            <RadioButton
+                Name="rbThemeDark"
+                Click="rbTheme_Click"
+                Content="{DynamicResource Settings_Theme_Dark}"
+                GroupName="Theme"
+                Tag="Dark" />
+        </StackPanel>
+        <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Settings_DisplayHint}" />
+
+        <!--  알림: 기존 EnableNotification 하나(design Q-G)  -->
+        <TextBlock Style="{StaticResource GroupHeader}" Text="{DynamicResource Settings_Group_Notifications}" />
+        <CheckBox
+            Name="chkNotify"
+            Click="chkNotify_Click"
+            Content="{DynamicResource Settings_NotifyQueueFinished}" />
+
+        <!--  기본 저장 폴더: 찾기 또는 입력(포커스 잃음·Enter 에 검사·저장, design D4)  -->
+        <TextBlock Style="{StaticResource GroupHeader}" Text="{DynamicResource Settings_Group_SaveFolder}" />
+        <DockPanel>
+            <Button
+                Width="70"
+                Margin="6,0,0,0"
+                Click="btnBrowse_Click"
+                Content="{DynamicResource Button_Browse}"
+                DockPanel.Dock="Right" />
+            <TextBox
+                Name="txtSavePath"
+                KeyDown="txtSavePath_KeyDown"
+                LostFocus="txtSavePath_LostFocus" />
+        </DockPanel>
+        <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Settings_SaveFolderHint}" />
+    </StackPanel>
+</UserControl>

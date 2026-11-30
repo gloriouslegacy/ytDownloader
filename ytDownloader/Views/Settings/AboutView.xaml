@@ -1,0 +1,53 @@
+<UserControl
+    x:Class="ytDownloader.Views.Settings.AboutView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Loaded="AboutView_Loaded">
+
+    <StackPanel
+        Margin="20"
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center"
+        TextBlock.TextAlignment="Center">
+        <Image
+            Width="64"
+            Height="64"
+            Margin="0,0,0,10"
+            Source="/Assets/logo.png" />
+        <TextBlock
+            Margin="0,0,0,4"
+            FontSize="20"
+            FontWeight="Bold"
+            Foreground="{DynamicResource PrimaryTextBrush}"
+            Text="ytDownloader" />
+        <TextBlock
+            x:Name="txtVersion"
+            Margin="0,0,0,14"
+            Foreground="{DynamicResource PrimaryTextBrush}" />
+
+        <!--  링크: https 고정 주소만(F6). 코드비하인드가 https 인지 다시 확인하고 셸로 연다  -->
+        <WrapPanel Margin="0,0,0,14" HorizontalAlignment="Center">
+            <TextBlock Margin="8,0">
+                <Hyperlink NavigateUri="https://github.com/gloriouslegacy/ytDownloader" RequestNavigate="Link_RequestNavigate" Foreground="{DynamicResource PrimaryTextBrush}">
+                    <Run Text="{DynamicResource Menu_GitHub}" />
+                </Hyperlink>
+            </TextBlock>
+            <TextBlock Margin="8,0">
+                <Hyperlink NavigateUri="https://github.com/gloriouslegacy/ytDownloader/releases" RequestNavigate="Link_RequestNavigate" Foreground="{DynamicResource PrimaryTextBrush}">
+                    <Run Text="{DynamicResource Settings_About_ReleaseNotes}" />
+                </Hyperlink>
+            </TextBlock>
+            <TextBlock Margin="8,0">
+                <Hyperlink NavigateUri="https://github.com/gloriouslegacy/ytDownloader/issues" RequestNavigate="Link_RequestNavigate" Foreground="{DynamicResource PrimaryTextBrush}">
+                    <Run Text="{DynamicResource Menu_ReportIssue}" />
+                </Hyperlink>
+            </TextBlock>
+        </WrapPanel>
+
+        <TextBlock
+            FontSize="12"
+            Foreground="{DynamicResource SecondaryTextBrush}"
+            Text="{DynamicResource Settings_About_Credits}"
+            TextWrapping="Wrap" />
+    </StackPanel>
+</UserControl>

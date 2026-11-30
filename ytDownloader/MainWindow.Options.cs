@@ -13,16 +13,52 @@ namespace ytDownloader
 {
     public partial class MainWindow
     {
+        // 마지막으로 Options 에 반영한 기본값. 설정 창 변경 때 이것과 비교해 바뀐 칸만 덮는다(F4 "바뀐 칸만")
+        private DownloadOptions _defaults = new();
+
         /// <summary>
         /// 설정을 UI에 로드. 이번 옵션(F4)의 시작값 = 설정 파일의 기본값(design D4). 채널 모드여야 최대 N 이 붙는다(F4·F2)
         /// </summary>
         private void LoadSettingsToUI()
         {
-            optionsEditor.Load(DownloadOptions.FromAppSettings(_currentSettings, string.Empty, isChannelMode: true));
-            ChkEnableNotification.IsChecked = _currentSettings.EnableNotification;
+            _defaults = DownloadOptions.FromAppSettings(_currentSettings, string.Empty, isChannelMode: true);
+            optionsEditor.Load(_defaults);
 
             // 예약 목록 로드
             RefreshScheduledChannelsList();
+        }
+
+        /// <summary>
+        /// 설정 창 값 변경(design D4 Q-C, F6). 이전 기본값과 달라진 다운로드 칸(기본 저장 폴더 포함)만 Options 의 현재 값에 덮고,
+        /// 사용자가 바꾼 다른 칸은 둔다. 큐에 든 항목은 그대로. 알림은 _currentSettings 공유, 테마·언어는 App 이 적용
+        /// </summary>
+        private void OnSettingsChanged(object? sender, AppSettings settings)
+        {
+            DownloadOptions before = _defaults;
+            DownloadOptions after = DownloadOptions.FromAppSettings(settings, string.Empty, isChannelMode: true);
+            _defaults = after;
+
+            DownloadOptions o = optionsEditor.GetOptions();
+            int changed = 0;
+            T Pick<T>(T current, T oldDefault, T newDefault)
+            {
+                if (EqualityComparer<T>.Default.Equals(oldDefault, newDefault)) return current;
+                changed++;
+                return newDefault;
+            }
+            o.SavePath = Pick(o.SavePath, before.SavePath, after.SavePath);
+            o.Format = Pick(o.Format, before.Format, after.Format);
+            o.DownloadSubtitle = Pick(o.DownloadSubtitle, before.DownloadSubtitle, after.DownloadSubtitle);
+            o.SubtitleLang = Pick(o.SubtitleLang, before.SubtitleLang, after.SubtitleLang);
+            o.SubtitleFormat = Pick(o.SubtitleFormat, before.SubtitleFormat, after.SubtitleFormat);
+            o.SaveThumbnail = Pick(o.SaveThumbnail, before.SaveThumbnail, after.SaveThumbnail);
+            o.UseStructuredFolder = Pick(o.UseStructuredFolder, before.UseStructuredFolder, after.UseStructuredFolder);
+            o.MaxDownloads = Pick(o.MaxDownloads, before.MaxDownloads, after.MaxDownloads);
+            o.SingleVideoOnly = Pick(o.SingleVideoOnly, before.SingleVideoOnly, after.SingleVideoOnly);
+            if (changed == 0) return;
+
+            optionsEditor.Load(o);
+            Trace.TraceInformation($"options_defaults_applied fields={changed}");
         }
 
         /// <summary>Options 접기/펼치기(접힘 기본, design D5)</summary>
@@ -31,15 +67,6 @@ namespace ytDownloader
             bool expand = optionsEditor.Visibility != Visibility.Visible;
             optionsEditor.Visibility = expand ? Visibility.Visible : Visibility.Collapsed;
             btnToggleOptions.Content = expand ? "▾" : "▸";
-        }
-
-        /// <summary>알림 켬/끔은 설정이라 바로 저장한다(다운로드 옵션과 달리, F6 의 일반 탭 항목). 로드 때 같은 값이면 저장하지 않는다</summary>
-        private void ChkEnableNotification_Changed(object sender, RoutedEventArgs e)
-        {
-            bool enabled = ChkEnableNotification.IsChecked == true;
-            if (_currentSettings.EnableNotification == enabled) return;
-            _currentSettings.EnableNotification = enabled;
-            _settingsService.SaveSettings(_currentSettings);
         }
 
         /// <summary>

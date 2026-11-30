@@ -372,4 +372,70 @@
     <system:String x:Key="Scheduled_InvalidUrlSkipped">Skipped {0} invalid schedule URL(s).</system:String>
     <system:String x:Key="Scheduled_Finished">Scheduled download finished: {0} completed · {1} failed</system:String>
     <system:String x:Key="Scheduled_RunFailed">An error occurred during the scheduled run ({0}: {1})</system:String>
+
+    <!--  Menu (F10): File/Settings/Help headers, Save Log, Exit, About reuse the Menu_* keys above  -->
+    <system:String x:Key="Menu_OpenSettings">Open Settings…</system:String>
+    <system:String x:Key="Menu_GitHub">GitHub Repository</system:String>
+    <system:String x:Key="Menu_ReportIssue">Report a Problem</system:String>
+
+    <!--  Settings window (F6): Close=Button_Close, Browse=Button_Browse, defaults tab reuses Options editor keys  -->
+    <system:String x:Key="Settings_WindowTitle">Settings — ytDownloader</system:String>
+    <system:String x:Key="Settings_Tab_General">General</system:String>
+    <system:String x:Key="Settings_Tab_Defaults">Download Defaults</system:String>
+    <system:String x:Key="Settings_Tab_Tools">Tools</system:String>
+    <system:String x:Key="Settings_Tab_About">About</system:String>
+    <system:String x:Key="Settings_Group_Display">Display</system:String>
+    <system:String x:Key="Settings_Language">Language</system:String>
+    <system:String x:Key="Settings_Language_Korean">한국어</system:String>
+    <system:String x:Key="Settings_Language_English">English</system:String>
+    <system:String x:Key="Settings_Theme">Theme</system:String>
+    <system:String x:Key="Settings_Theme_System">System (default)</system:String>
+    <system:String x:Key="Settings_Theme_Light">Light</system:String>
+    <system:String x:Key="Settings_Theme_Dark">Dark</system:String>
+    <system:String x:Key="Settings_DisplayHint">Language and theme apply immediately. On first install the theme follows Windows.</system:String>
+    <system:String x:Key="Settings_Group_Notifications">Notifications</system:String>
+    <system:String x:Key="Settings_NotifyQueueFinished">Notify when the queue finishes</system:String>
+    <system:String x:Key="Settings_Group_SaveFolder">Default Save Folder</system:String>
+    <system:String x:Key="Settings_SaveFolderHint">Used as the initial save folder in the main window's Options.</system:String>
+    <system:String x:Key="Settings_FolderNotWritable">This folder is not writable.</system:String>
+    <system:String x:Key="Settings_SaveFailed">Could not save settings. Your changes apply to this session only.</system:String>
+    <system:String x:Key="Settings_DefaultsHint">These are the initial values of Options in the main window. Changes made there apply only to the items being added.</system:String>
+    <system:String x:Key="Settings_About_Version">Version {0}</system:String>
+    <system:String x:Key="Settings_About_NewVersion">New version {0} available</system:String>
+    <system:String x:Key="Settings_About_ReleaseNotes">Release Notes</system:String>
+    <system:String x:Key="Settings_About_Licenses">Licenses</system:String>
+    <system:String x:Key="Settings_About_Credits">Uses yt-dlp and ffmpeg. .NET 8 WPF · Windows</system:String>
+
+    <!--  Tools tab (F7)  -->
+    <system:String x:Key="Tools_CurrentVersion">Current version</system:String>
+    <system:String x:Key="Tools_LatestVersion">Latest version</system:String>
+    <system:String x:Key="Tools_InstallPath">Install path</system:String>
+    <system:String x:Key="Tools_LastChecked">Last checked</system:String>
+    <system:String x:Key="Tools_NeverChecked">Not checked yet</system:String>
+    <system:String x:Key="Tools_CheckNow">Check Now</system:String>
+    <system:String x:Key="Tools_Update">Update</system:String>
+    <system:String x:Key="Tools_Install">Install</system:String>
+    <system:String x:Key="Tools_OpenFolder">Open Folder</system:String>
+    <system:String x:Key="Tools_Working">Working…</system:String>
+    <system:String x:Key="Tools_UpdateAvailable">Update available: {0}</system:String>
+    <system:String x:Key="Tools_UpToDate">Up to date</system:String>
+    <system:String x:Key="Tools_NotInstalled">Not installed</system:String>
+    <system:String x:Key="Tools_FfmpegPurpose">Needed for MP3/FLAC conversion and merging 1080p or higher</system:String>
+    <system:String x:Key="Tools_CheckFailed">Check failed</system:String>
+    <system:String x:Key="Tools_InstallFailed">Could not install the tool.</system:String>
+    <system:String x:Key="Tools_BusyHint">Tools cannot be updated while downloading. This is enabled again when the queue is empty.</system:String>
+    <system:String x:Key="Tools_CheckHint">Tools are checked once a day. They are no longer updated automatically on every launch; update here or from the main window banner.</system:String>
+
+    <!--  Banners (F8): [Install]=Tools_Install, [Update]=Tools_Update, close=Button_Close  -->
+    <system:String x:Key="Banner_ToolMissing">Required tools are not installed: {0}</system:String>
+    <system:String x:Key="Banner_AppUpdate">A new version {0} is available. (current {1})</system:String>
+    <system:String x:Key="Banner_WhatsNew">What's New</system:String>
+    <system:String x:Key="Banner_FolderNotWritable">Cannot write to the save folder {0}.</system:String>
+    <system:String x:Key="Banner_ChangeFolder">Change Folder</system:String>
+    <system:String x:Key="Banner_UpdateConfirm">Stop the downloads and update?</system:String>
+
+    <!--  Exit confirmation (F8): Cancel=Button_Cancel  -->
+    <system:String x:Key="Exit_ConfirmTitle">Download in progress</system:String>
+    <system:String x:Key="Exit_ConfirmBody">Exiting now stops the current download and clears the queue. The queue is not restored on next launch.</system:String>
+    <system:String x:Key="Exit_Ok">Exit</system:String>
 </ResourceDictionary>

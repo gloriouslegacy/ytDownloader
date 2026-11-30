@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
-using System.Reflection;
 using System.Runtime.Versioning;
 using System.Windows;
 using System.Windows.Controls;
@@ -15,7 +14,10 @@ namespace ytDownloader
 {
     public partial class MainWindow
     {
-        // ===== 메뉴 이벤트 핸들러 =====
+        // 설정 창은 하나만(F6). 닫히면 null
+        private SettingsWindow? _settingsWindow;
+
+        // ===== 메뉴 이벤트 핸들러 (구성 F10) =====
 
         /// <summary>
         /// 메뉴: 종료
@@ -25,195 +27,79 @@ namespace ytDownloader
             Application.Current.Shutdown();
         }
 
-        /// <summary>
-        /// 메뉴: GitHub 릴리스
-        /// </summary>
-        private void MenuGitHub_Click(object sender, RoutedEventArgs e)
+        /// <summary>메뉴: 설정 열기(Ctrl+,)</summary>
+        private void MenuOpenSettings_Click(object sender, RoutedEventArgs e) => OpenSettings();
+
+        /// <summary>메뉴: 정보 → 설정 창의 정보 탭(design 5-1)</summary>
+        private void MenuAbout_Click(object sender, RoutedEventArgs e) => OpenSettings().SelectAboutTab();
+
+        private void MenuGitHub_Click(object sender, RoutedEventArgs e) => OpenUrl("https://github.com/gloriouslegacy/ytDownloader");
+
+        private void MenuReportIssue_Click(object sender, RoutedEventArgs e) => OpenUrl("https://github.com/gloriouslegacy/ytDownloader/issues");
+
+        /// <summary>설정 창을 연다. 이미 열려 있으면 앞으로 가져온다. 값 변경은 OnSettingsChanged 로 Options 에 반영(design D4)</summary>
+        private SettingsWindow OpenSettings()
         {
-            Process.Start(new ProcessStartInfo
+            if (_settingsWindow != null)
             {
-                FileName = "https://github.com/gloriouslegacy/ytDownloader/releases",
-                UseShellExecute = true
-            });
+                if (_settingsWindow.WindowState == WindowState.Minimized)
+                    _settingsWindow.WindowState = WindowState.Normal;
+                _settingsWindow.Activate();
+                return _settingsWindow;
+            }
+            _settingsWindow = new SettingsWindow(_settingsService, _currentSettings) { Owner = this };
+            _settingsWindow.SettingsChanged += OnSettingsChanged;
+            _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+            _settingsWindow.Show();
+            Trace.TraceInformation("settings_window_open");
+            return _settingsWindow;
         }
 
-        /// <summary>
-        /// 메뉴: yt-dlp 릴리스
-        /// </summary>
-        private void MenuYtDlp_Click(object sender, RoutedEventArgs e)
-        {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "https://github.com/yt-dlp/yt-dlp/releases",
-                UseShellExecute = true
-            });
-        }
-
-        /// <summary>
-        /// 메뉴: BtbN 릴리스
-        /// </summary>
-        private void MenuBtbN_Click(object sender, RoutedEventArgs e)
-        {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "https://github.com/BtbN/FFmpeg-Builds/releases",
-                UseShellExecute = true
-            });
-        }
-
-        /// <summary>
-        /// 메뉴: 정보
-        /// </summary>
-        private void MenuAbout_Click(object sender, RoutedEventArgs e)
-        {
-            string version = Assembly.GetExecutingAssembly()
-                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
-                .InformationalVersion ?? "0.0.0";
-
-            // '+' 뒤 빌드 메타데이터 제거
-            int plusIdx = version.IndexOf('+');
-            if (plusIdx >= 0)
-                version = version.Substring(0, plusIdx);
-
-            MessageBox.Show(
-                $"ytDownloader v{version}\n\n" +
-                $"© gloriouslegacy\n" +
-                $"https://github.com/gloriouslegacy/ytDownloader",
-                Loc.T("Dialog_About"),
-                MessageBoxButton.OK,
-                MessageBoxImage.Information
-            );
-        }
-
-        /// <summary>
-        /// 메뉴: 테마 전환
-        /// </summary>
-        private void MenuTheme_Click(object sender, RoutedEventArgs e)
-        {
-            // 현재 테마 토글
-            string newTheme = _currentSettings.Theme == "Dark" ? "Light" : "Dark";
-            _currentSettings.Theme = newTheme;
-            _settingsService.SaveSettings(_currentSettings);
-
-            // 테마 적용
-            ApplyTheme(newTheme);
-
-            AppendOutput($"✅ 테마 변경: {newTheme}");
-        }
-
-        /// <summary>
-        /// 메뉴: 언어 전환
-        /// </summary>
-        private void MenuLanguage_Click(object sender, RoutedEventArgs e)
-        {
-            // 현재 언어 토글
-            string newLanguage = _currentSettings.Language == "ko" ? "en" : "ko";
-            _currentSettings.Language = newLanguage;
-            _settingsService.SaveSettings(_currentSettings);
-
-            // 언어 적용
-            ApplyLanguage(newLanguage);
-
-            string languageName = newLanguage == "ko" ? "한국어" : "English";
-            AppendOutput($"✅ 언어 변경: {languageName}");
-
-            MessageBox.Show(Loc.T("Message_LanguageChanged", languageName), Loc.T("Dialog_LanguageChanged"), MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-
-        /// <summary>
-        /// 언어 적용 (사전 교체는 App, 실패는 로그창에 표시)
-        /// </summary>
-        private void ApplyLanguage(string language)
+        /// <summary>고정 주소를 브라우저로 연다. UI 경계: 실패해도 앱은 계속, 상태 표시줄에 짧은 문구 + 로그</summary>
+        private void OpenUrl(string url)
         {
             try
             {
-                ((App)Application.Current).ApplyLanguage(language);
+                using Process? process = Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
             }
-            catch (Exception ex)
+            catch (Win32Exception ex)
             {
-                AppendOutput($"❌ 언어 적용 오류: {ex.Message}");
+                Trace.TraceWarning($"menu_link_failed url={url} error={ex}");
+                txtStatusBar.Text = Loc.T("Dialog_Error");
             }
         }
 
         /// <summary>
-        /// 메뉴: 로그 저장
+        /// 메뉴: 로그 저장(Ctrl+S). 로그 패널의 저장과 같은 방식(파일 대화상자, 실패 → "로그를 저장하지 못했습니다", F10)
         /// </summary>
         private async void MenuSaveLog_Click(object sender, RoutedEventArgs e)
         {
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Filter = Loc.T("Log_SaveFilter"),
+                FileName = $"ytDownloader_log_{DateTime.Now:yyyyMMdd_HHmmss}.txt",
+            };
+            if (dialog.ShowDialog(this) != true) return;
+
             try
             {
-                string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-                string logFileName = $"ytDownloader_log_{timestamp}.txt";
-                string logPath = Path.Combine(_currentSettings.SavePath, logFileName);
-
-                await File.WriteAllTextAsync(logPath, queueView.Log.Text);
-
-                MessageBox.Show(
-                    Loc.T("Message_LogSaved", logPath),
-                    Loc.T("Dialog_SaveLog"),
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information
-                );
-
-                AppendOutput($"✅ 로그 저장: {logPath}");
+                await File.WriteAllTextAsync(dialog.FileName, queueView.Log.Text);
+                txtStatusBar.Text = Loc.T("Log_Saved", dialog.FileName);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                MessageBox.Show(
-                    Loc.T("Message_LogSaveFailed", ex.Message),
-                    Loc.T("Dialog_Error"),
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error
-                );
+                txtStatusBar.Text = Loc.T("Log_SaveFailed");
+                AppendOutput($"{Loc.T("Log_SaveFailed")} path={dialog.FileName} ({ex.GetType().Name}: {ex.Message})");
             }
         }
 
         /// <summary>
-        /// 테마 적용 (사전 교체는 App, 창 배경·전경색 갱신과 실패 표시는 여기)
-        /// </summary>
-        private void ApplyTheme(string theme)
-        {
-            try
-            {
-                ((App)Application.Current).ApplyTheme(theme);
-
-                // Window 배경색 적용
-                if (Application.Current.Resources["WindowBackgroundBrush"] is System.Windows.Media.SolidColorBrush windowBrush)
-                {
-                    this.Background = windowBrush;
-                }
-
-                // Foreground 색상 적용
-                if (Application.Current.Resources["PrimaryTextBrush"] is System.Windows.Media.SolidColorBrush textBrush)
-                {
-                    this.Foreground = textBrush;
-                }
-            }
-            catch (Exception ex)
-            {
-                AppendOutput($"❌ 테마 적용 오류: {ex.Message}");
-            }
-        }
-
-        /// <summary>
-        /// 키보드 단축키 설정
+        /// 키보드 단축키 설정: Ctrl+S 로그 저장, Ctrl+, 설정 창(F10)
         /// </summary>
         private void SetupKeyboardShortcuts()
         {
-            // Ctrl+T: 테마 전환
-            var themeGesture = new KeyGesture(Key.T, ModifierKeys.Control);
-            var themeBinding = new KeyBinding(new RelayCommand(() => MenuTheme_Click(this, new RoutedEventArgs())), themeGesture);
-            this.InputBindings.Add(themeBinding);
-
-            // Ctrl+L: 언어 전환
-            var languageGesture = new KeyGesture(Key.L, ModifierKeys.Control);
-            var languageBinding = new KeyBinding(new RelayCommand(() => MenuLanguage_Click(this, new RoutedEventArgs())), languageGesture);
-            this.InputBindings.Add(languageBinding);
-
-            // Ctrl+S: 로그 저장
-            var saveLogGesture = new KeyGesture(Key.S, ModifierKeys.Control);
-            var saveLogBinding = new KeyBinding(new RelayCommand(() => MenuSaveLog_Click(this, new RoutedEventArgs())), saveLogGesture);
-            this.InputBindings.Add(saveLogBinding);
+            InputBindings.Add(new KeyBinding(new RelayCommand(() => MenuSaveLog_Click(this, new RoutedEventArgs())), Key.S, ModifierKeys.Control));
+            InputBindings.Add(new KeyBinding(new RelayCommand(() => OpenSettings()), Key.OemComma, ModifierKeys.Control));
         }
     }
 }

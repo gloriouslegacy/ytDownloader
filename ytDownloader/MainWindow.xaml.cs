@@ -13,7 +13,7 @@ using ytDownloader.Services;
 // 2025-11 .NET 8.0, C# 12.0
 // ✅ 자동 업데이트
 // ✅ 라이트 / 다크 모드 전환
-// ✅ 키보드 단축키 (Ctrl+T, Ctrl+L, Ctrl+S, F5)
+// ✅ 키보드 단축키 (Ctrl+S, Ctrl+,)
 // ✅ 드래그 앤 드롭 (URL 입력란)
 // ✅ 로그 저장 기능
 // ✅ 언어 전환 (한국어/English)
@@ -63,8 +63,6 @@ namespace ytDownloader
             historyView.Initialize(_services, () => _currentSettings.SavePath, text => txtStatusBar.Text = text);
             scheduleView.Initialize(_settingsService, _currentSettings, AppendOutput);
             LoadSettingsToUI();
-            // 테마 적용
-            ApplyTheme(_currentSettings.Theme);
 
             // 키보드 단축키 설정
             SetupKeyboardShortcuts();
@@ -145,8 +143,11 @@ namespace ytDownloader
             });
         }
 
+        // 저장 위치를 쓰려면 가상 화면과 가로·세로 각각 이만큼(DIP) 겹쳐야 한다(창을 잡아 끌 수 있게)
+        private const double MinVisibleDip = 100;
+
         /// <summary>
-        /// 저장한 창 상태 복원(design D5, F10). 크기는 최소 이상(숫자 아니면 기본값), 위치가 가상 화면과 겹치지 않거나 없으면 XAML 의 CenterScreen(주 모니터 가운데)
+        /// 저장한 창 상태 복원(design D5, F10). 크기는 최소 이상(숫자 아니면 기본값), 위치가 가상 화면과 가로·세로 각 MinVisibleDip 이상 겹치지 않거나 없으면 XAML 의 CenterScreen(주 모니터 가운데)
         /// </summary>
         private void RestoreState(AppState state)
         {
@@ -156,7 +157,7 @@ namespace ytDownloader
             if (state.WindowLeft is double left && state.WindowTop is double top)
             {
                 Rect visible = Rect.Intersect(new Rect(left, top, Width, Height), virtualScreen);
-                if (!visible.IsEmpty && visible.Width > 0 && visible.Height > 0)
+                if (!visible.IsEmpty && visible.Width >= MinVisibleDip && visible.Height >= MinVisibleDip)
                 {
                     WindowStartupLocation = WindowStartupLocation.Manual;
                     Left = left;

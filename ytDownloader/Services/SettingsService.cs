@@ -90,7 +90,8 @@ namespace ytDownloader.Services
                         UseStructuredFolder = false,
                         Format = VideoFormat.BestVideo,
                         MaxDownloads = 5,
-                        Theme = "Dark",
+                        // 새 설치만 System(F6). 파일은 있는데 키가 없으면 위 분기의 Dark 유지(기존 사용자 값 불변, design D4)
+                        Theme = "System",
                         Language = "ko",
                         EnableNotification = true
                     };
