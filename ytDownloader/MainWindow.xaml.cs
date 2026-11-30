@@ -75,7 +75,7 @@ namespace ytDownloader
             }
 
             // 서비스 초기화 (로그는 대기열 탭의 로그 패널로)
-            _services = new AppServices(AppendOutput);
+            _services = new AppServices(AppendOutput, text => txtStatusBar.Text = text);
             _settingsService = _services.Settings;
             _toolUpdateService = _services.ToolUpdates;
             _appUpdateService = _services.AppUpdates;
@@ -92,6 +92,7 @@ namespace ytDownloader
             inputPanel.Initialize(_services.Queue, () => DownloadOptions.FromAppSettings(_currentSettings, string.Empty, isChannelMode: true));
             queueView.Initialize(_services.Queue, text => txtStatusBar.Text = text);
             _services.Queue.QueueDrained += OnQueueDrained;
+            historyView.Initialize(_services, () => _currentSettings.SavePath, text => txtStatusBar.Text = text);
             scheduleView.Initialize(_settingsService, _currentSettings, AppendOutput);
             LoadSettingsToUI();
             AttachSettingsEventHandlers();

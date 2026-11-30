@@ -97,8 +97,9 @@
                 <TabItem Header="{DynamicResource Tab_Queue}">
                     <views:QueueView x:Name="queueView" />
                 </TabItem>
-                <!--  기록: 5단계 HistoryView 자리  -->
-                <TabItem Header="{DynamicResource Tab_History}" />
+                <TabItem Header="{DynamicResource Tab_History}">
+                    <views:HistoryView x:Name="historyView" />
+                </TabItem>
                 <!--  예약 (수동 + 자동 통합)  -->
                 <TabItem Name="scheduleTabItem" Header="{DynamicResource Tab_Schedule}">
                     <views:ScheduleView x:Name="scheduleView" />

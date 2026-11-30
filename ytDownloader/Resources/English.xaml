@@ -329,4 +329,28 @@
     <system:String x:Key="Log_CopyFailed">Copy failed. Select the log text manually.</system:String>
     <system:String x:Key="Log_Saved">Log saved: {0}</system:String>
     <system:String x:Key="Log_SaveFailed">Could not save the log.</system:String>
+
+    <!--  HistoryView (F5)  -->
+    <system:String x:Key="History_Count">{0} / {1}</system:String>
+    <system:String x:Key="History_ClearHint">Clearing history keeps the downloaded files.</system:String>
+    <system:String x:Key="History_Col_Title">Title</system:String>
+    <system:String x:Key="History_Col_Url">URL</system:String>
+    <system:String x:Key="History_Col_Format">Format</system:String>
+    <system:String x:Key="History_Col_Path">Saved to</system:String>
+    <system:String x:Key="History_Col_FinishedAt">Finished</system:String>
+    <system:String x:Key="History_ShowInExplorer">Show in Explorer</system:String>
+    <system:String x:Key="History_Requeue">Re-queue</system:String>
+    <system:String x:Key="History_Remove">Delete</system:String>
+    <system:String x:Key="History_ClearAll">Clear all</system:String>
+    <system:String x:Key="History_ClearConfirmTitle">Clear all history?</system:String>
+    <system:String x:Key="History_ClearConfirmBody">Only the list is cleared. Files are not deleted.</system:String>
+    <system:String x:Key="History_ClearConfirmOk">Clear</system:String>
+    <system:String x:Key="History_Cleared">History cleared. Files were kept.</system:String>
+    <system:String x:Key="History_Empty">No history. Finished downloads appear here (up to 500).</system:String>
+    <system:String x:Key="History_FileNotFound">File not found.</system:String>
+    <system:String x:Key="History_UnsafePath">The path looks unsafe, so it was not opened.</system:String>
+    <system:String x:Key="History_SaveFailed">Could not save the history.</system:String>
+    <system:String x:Key="History_CorruptRecovered">The history file was damaged, so history starts fresh. The old file was kept as .bak.</system:String>
+    <system:String x:Key="History_Requeued">Re-queued. See the Queue tab.</system:String>
+    <system:String x:Key="History_RequeueDuplicate">Not added: the same URL and format is already in the queue.</system:String>
 </ResourceDictionary>
