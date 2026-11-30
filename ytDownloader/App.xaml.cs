@@ -115,7 +115,7 @@ namespace ytDownloader
         /// <summary>AppsUseLightTheme 값 → "Light"/"Dark". DWORD 가 아니거나 없으면 null(감지 실패)</summary>
         internal static string? ThemeFromAppsUseLightTheme(object? value) => value switch
         {
-            int 0 => "Dark",
+            int i when i == 0 => "Dark",
             int => "Light",
             _ => null
         };
