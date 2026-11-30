@@ -33,7 +33,7 @@ namespace ytDownloader.Services
         {
             var clock = Stopwatch.StartNew();
             bool ffmpegAvailable = File.Exists(_ffmpegPath);
-            DownloadFailureReason precheck = Precheck(options, correlationId, ffmpegAvailable, events);
+            DownloadFailureReason precheck = Precheck(options, correlationId, ffmpegAvailable);
             if (precheck != DownloadFailureReason.None)
             {
                 Trace.TraceWarning($"download_precheck_failed id={correlationId} reason={precheck}");
@@ -123,17 +123,16 @@ namespace ytDownloader.Services
             return result;
         }
 
-        /// <summary>사전 검사(F1·F2): http·https URL 아님 → yt-dlp 없음 → 표에 없는 포맷 → ffmpeg 필요 프리셋인데 ffmpeg·대안 인자 없음 → 저장 폴더 쓰기 불가 순. 통과면 None</summary>
-        private DownloadFailureReason Precheck(DownloadOptions options, string correlationId, bool ffmpegAvailable, IProgress<DownloadEvent> events)
+        /// <summary>
+        /// 사전 검사(F1·F2): URL 거부(UrlInput.IsHttpUrl, 큐 추가와 같은 검사) → yt-dlp 없음 → 표에 없는 포맷 → ffmpeg 필요 프리셋인데 ffmpeg·대안 인자 없음 → 저장 폴더 쓰기 불가 순.
+        /// 통과면 None. 거부 문구는 UI 가 사유로 고른다(로그 이벤트를 따로 내지 않음)
+        /// </summary>
+        private DownloadFailureReason Precheck(DownloadOptions options, string correlationId, bool ffmpegAvailable)
         {
-            // shortcut: 맞는 사유 값이 없어 URL·포맷 거부는 ProcessError + LogEntry 키로 구분, DownloadFailureReason 에 사유 값이 생기면 교체
-            if (options.Url is null
-                || (!options.Url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
-                    && !options.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+            if (options.Url is null || !UrlInput.IsHttpUrl(options.Url))
             {
                 Trace.TraceWarning($"download_url_rejected id={correlationId}");
-                events.Report(new DownloadEvent.Log(new LogEntry("Message_DownloadUrlRejected", Array.Empty<object?>(), null)));
-                return DownloadFailureReason.ProcessError;
+                return DownloadFailureReason.InvalidUrl;
             }
 
             if (!File.Exists(_ytdlpPath))
@@ -144,8 +143,7 @@ namespace ytDownloader.Services
             if (preset is null)
             {
                 Trace.TraceWarning($"download_format_unknown id={correlationId} format={options.Format}");
-                events.Report(new DownloadEvent.Log(new LogEntry("Message_UnknownFormat", Array.Empty<object?>(), null)));
-                return DownloadFailureReason.ProcessError;
+                return DownloadFailureReason.UnknownFormat;
             }
             if (!ffmpegAvailable && preset is { RequiresFfmpeg: true, ArgsWithoutFfmpeg: null })
                 return DownloadFailureReason.FfmpegMissing;

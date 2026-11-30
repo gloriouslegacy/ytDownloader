@@ -1,0 +1,69 @@
+<UserControl
+    x:Class="ytDownloader.Views.InputPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!--  여러 줄 URL 입력란 + 안내 문구(입력이 비었을 때만 보임)  -->
+        <TextBox
+            x:Name="txtUrls"
+            Grid.Row="0"
+            Grid.Column="0"
+            Height="80"
+            AcceptsReturn="True"
+            AllowDrop="True"
+            HorizontalScrollBarVisibility="Auto"
+            PreviewDragOver="txtUrls_PreviewDragOver"
+            PreviewDrop="txtUrls_PreviewDrop"
+            TextChanged="txtUrls_TextChanged"
+            VerticalContentAlignment="Top"
+            VerticalScrollBarVisibility="Auto" />
+        <TextBlock
+            x:Name="txtPlaceholder"
+            Grid.Row="0"
+            Grid.Column="0"
+            Margin="15,10,15,0"
+            VerticalAlignment="Top"
+            Foreground="{DynamicResource SecondaryTextBrush}"
+            IsHitTestVisible="False"
+            Text="{DynamicResource Input_Placeholder}" />
+
+        <StackPanel Grid.Row="0" Grid.Column="1">
+            <Button Click="btnPaste_Click" Content="{DynamicResource Input_Paste}" />
+            <Button
+                x:Name="btnAdd"
+                Click="btnAdd_Click"
+                Content="{DynamicResource Input_AddToQueue}"
+                IsEnabled="False" />
+        </StackPanel>
+
+        <TextBlock
+            Grid.Row="1"
+            Grid.Column="0"
+            Grid.ColumnSpan="2"
+            Margin="5,0,5,2"
+            Foreground="{DynamicResource SecondaryTextBrush}"
+            Text="{DynamicResource Input_DropHint}"
+            TextWrapping="Wrap" />
+
+        <!--  추가·붙여넣기 결과 문구  -->
+        <TextBlock
+            x:Name="txtStatus"
+            Grid.Row="2"
+            Grid.Column="0"
+            Grid.ColumnSpan="2"
+            Margin="5,0,5,2"
+            Foreground="{DynamicResource PrimaryTextBrush}"
+            TextWrapping="Wrap" />
+    </Grid>
+</UserControl>

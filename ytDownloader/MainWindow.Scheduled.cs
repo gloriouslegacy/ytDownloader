@@ -128,7 +128,7 @@ namespace ytDownloader
 
                 await Dispatcher.InvokeAsync(async () =>
                 {
-                    await File.WriteAllTextAsync(logPath, txtOutput.Text);
+                    await File.WriteAllTextAsync(logPath, queueView.Log.Text);
                     AppendOutput($"📝 로그 저장: {logPath}");
                 });
             }

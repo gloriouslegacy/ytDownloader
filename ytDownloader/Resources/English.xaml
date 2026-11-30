@@ -251,7 +251,7 @@
     <system:String x:Key="Message_NoRegisteredSchedules">No registered schedules.</system:String>
     <system:String x:Key="Message_OpenUrlFailed">Failed to open URL: {0}</system:String>
     <system:String x:Key="Message_SubtitleLangInvalid">Invalid subtitle language; downloading without subtitles.</system:String>
-    <system:String x:Key="Message_DownloadUrlRejected">Skipped: the URL must start with http:// or https://.</system:String>
+    <system:String x:Key="Message_DownloadUrlRejected">Skipped: not an http(s) URL, too long, or contains user info or control characters.</system:String>
     <system:String x:Key="Message_UnknownFormat">Skipped: unknown download format. Please select the format again in settings.</system:String>
     <system:String x:Key="Message_DownloadRunFailed">An unexpected error occurred during download; the remaining items were stopped.</system:String>
     <system:String x:Key="Message_DownloadDone">✅ Download complete</system:String>
@@ -266,4 +266,67 @@
     <system:String x:Key="Message_DownloadFailedExitCode">❌ Download failed (exit code {0})</system:String>
     <system:String x:Key="Message_DownloadNotStarted">❌ Could not start the download.</system:String>
     <system:String x:Key="Status_EtaCompleted">Done ✅</system:String>
+
+    <!--  Main tabs (stage 4)  -->
+    <system:String x:Key="Tab_Queue">Queue</system:String>
+    <system:String x:Key="Tab_History">History</system:String>
+
+    <!--  InputPanel (F1)  -->
+    <system:String x:Key="Input_Placeholder">One URL per line — videos, playlists or channels</system:String>
+    <system:String x:Key="Input_Paste">Paste</system:String>
+    <system:String x:Key="Input_AddToQueue">Add to Queue</system:String>
+    <system:String x:Key="Input_DropHint">You can also drag and drop links or text onto the box. A playlist or channel URL becomes one queue item and its videos are downloaded in order.</system:String>
+    <system:String x:Key="Input_Added">Added {0} item(s) to the queue.</system:String>
+    <system:String x:Key="Input_SkippedInvalid">Skipped {0} line(s) that are not URLs</system:String>
+    <system:String x:Key="Input_SkippedDuplicate">Skipped {0} duplicate(s)</system:String>
+    <system:String x:Key="Input_PasteEmpty">The clipboard has no text.</system:String>
+    <system:String x:Key="Input_PasteFailed">Could not read the clipboard. Please try again in a moment.</system:String>
+
+    <!--  QueueView (F2/F3): state/stage key suffixes are QueueItemState/DownloadStage value names  -->
+    <system:String x:Key="Queue_State_Waiting">Queued</system:String>
+    <system:String x:Key="Queue_State_Running">Running</system:String>
+    <system:String x:Key="Queue_State_Paused">Paused</system:String>
+    <system:String x:Key="Queue_State_Completed">Done</system:String>
+    <system:String x:Key="Queue_State_Failed">Failed</system:String>
+    <system:String x:Key="Queue_State_Skipped">Skipped</system:String>
+    <system:String x:Key="Queue_Stage_Download">Downloading</system:String>
+    <system:String x:Key="Queue_Stage_Convert">Converting</system:String>
+    <system:String x:Key="Queue_Summary">Total {0} · Running {1} · Paused {2} · Queued {3} · Done {4} · Failed {5} · Skipped {6}</system:String>
+    <system:String x:Key="Queue_SummaryStopped">[Stopped] {0}</system:String>
+    <system:String x:Key="Queue_Videos">{0}/{1} videos</system:String>
+    <system:String x:Key="Queue_Eta">ETA {0}</system:String>
+    <system:String x:Key="Queue_PausedAt">Paused · {0}%</system:String>
+    <system:String x:Key="Queue_Held">Waiting for tool installation to finish</system:String>
+    <system:String x:Key="Queue_Empty">The queue is empty. Paste URLs above and press Add to Queue.</system:String>
+    <system:String x:Key="Queue_Skip">Skip</system:String>
+    <system:String x:Key="Queue_Remove">Remove</system:String>
+    <system:String x:Key="Queue_Retry">Retry</system:String>
+    <system:String x:Key="Queue_StopAll">Stop all</system:String>
+    <system:String x:Key="Queue_Resume">Resume</system:String>
+    <system:String x:Key="Queue_ClearFinished">Clear finished</system:String>
+    <system:String x:Key="Queue_StoppedStatus">Queue stopped. The current item continues on resume.</system:String>
+    <system:String x:Key="Queue_ResumedStatus">Queue resumed.</system:String>
+    <system:String x:Key="Queue_RunFailed">An unexpected error occurred; this item was marked as failed and the queue moves on to the next item.</system:String>
+    <system:String x:Key="Queue_Reason_FailedVideos">{0} failed</system:String>
+    <system:String x:Key="Queue_Reason_NoNewVideos">No new videos</system:String>
+    <system:String x:Key="Queue_Reason_YtDlpMissing">yt-dlp is not installed</system:String>
+    <system:String x:Key="Queue_Reason_FfmpegMissing">ffmpeg is required</system:String>
+    <system:String x:Key="Queue_Reason_FolderNotWritable">Cannot write to the save folder</system:String>
+    <system:String x:Key="Queue_Reason_StopFailed">Could not stop the download</system:String>
+    <system:String x:Key="Queue_Reason_InvalidUrl">Not an http(s) URL, too long, or contains user info or control characters</system:String>
+    <system:String x:Key="Queue_Reason_UnknownFormat">Unknown download format</system:String>
+    <system:String x:Key="Queue_Reason_ExitCode">Exit code {0}</system:String>
+    <system:String x:Key="Queue_Reason_NotStarted">Could not start the download</system:String>
+
+    <!--  LogPanel (F10)  -->
+    <system:String x:Key="Log_Header">Log</system:String>
+    <system:String x:Key="Log_Expand">Show log</system:String>
+    <system:String x:Key="Log_Collapse">Hide log</system:String>
+    <system:String x:Key="Log_Copy">Copy</system:String>
+    <system:String x:Key="Log_Save">Save…</system:String>
+    <system:String x:Key="Log_SaveFilter">Text files (*.txt)|*.txt</system:String>
+    <system:String x:Key="Log_Copied">Log copied.</system:String>
+    <system:String x:Key="Log_CopyFailed">Copy failed. Select the log text manually.</system:String>
+    <system:String x:Key="Log_Saved">Log saved: {0}</system:String>
+    <system:String x:Key="Log_SaveFailed">Could not save the log.</system:String>
 </ResourceDictionary>

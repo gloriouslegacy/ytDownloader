@@ -146,7 +146,7 @@ namespace ytDownloader
                 string logFileName = $"ytDownloader_log_{timestamp}.txt";
                 string logPath = Path.Combine(_currentSettings.SavePath, logFileName);
 
-                await File.WriteAllTextAsync(logPath, txtOutput.Text);
+                await File.WriteAllTextAsync(logPath, queueView.Log.Text);
 
                 MessageBox.Show(
                     Loc.T("Message_LogSaved", logPath),
@@ -214,11 +214,6 @@ namespace ytDownloader
             var saveLogGesture = new KeyGesture(Key.S, ModifierKeys.Control);
             var saveLogBinding = new KeyBinding(new RelayCommand(() => MenuSaveLog_Click(this, new RoutedEventArgs())), saveLogGesture);
             this.InputBindings.Add(saveLogBinding);
-
-            // F5: URL 다운로드
-            var downloadGesture = new KeyGesture(Key.F5);
-            var downloadBinding = new KeyBinding(new RelayCommand(() => btnDownload_Click(this, new RoutedEventArgs())), downloadGesture);
-            this.InputBindings.Add(downloadBinding);
         }
     }
 }

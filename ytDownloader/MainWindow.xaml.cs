@@ -26,7 +26,8 @@ namespace ytDownloader
 {
     public partial class MainWindow : Window
     {
-        // 서비스
+        // 서비스 (AppServices 가 만든 것을 partial 들이 쓰는 이름으로 받아 둔다)
+        private readonly AppServices _services;
         private readonly SettingsService _settingsService;
         private readonly ToolUpdateService _toolUpdateService;
         private readonly AppUpdateService _appUpdateService;
@@ -73,22 +74,24 @@ namespace ytDownloader
                 // 작업 디렉토리 설정 실패 시 무시
             }
 
-            // 서비스 초기화
-            _settingsService = new SettingsService();
-            _toolUpdateService = new ToolUpdateService();
-            _appUpdateService = new AppUpdateService();
-            _downloadService = new DownloadService();
-            _appLog = new AppLog(AppendOutput);
+            // 서비스 초기화 (로그는 대기열 탭의 로그 패널로)
+            _services = new AppServices(AppendOutput);
+            _settingsService = _services.Settings;
+            _toolUpdateService = _services.ToolUpdates;
+            _appUpdateService = _services.AppUpdates;
+            _downloadService = _services.Downloader;
+            _appLog = _services.Log;
 
-            // 서비스 이벤트 구독
-            _toolUpdateService.LogMessage += AppendOutput;
-            _appUpdateService.LogMessage += AppendOutput;
-            _downloadService.LogMessage += AppendOutput;
+            // 호환 이벤트 구독(예약 경로). shortcut: 6단계 ScheduledRun 으로 바뀌면 삭제
             _downloadService.ProgressChanged += OnDownloadProgressChanged;
             _downloadService.DownloadCompleted += OnDownloadCompleted;
 
             // 설정 로드 및 UI 초기화
             _currentSettings = _settingsService.LoadSettings();
+            // 이번 옵션(F4) = 기존 옵션 컨트롤이 바로 저장하는 현재 설정. 채널 모드여야 최대 N 이 붙는다(F4·F2)
+            inputPanel.Initialize(_services.Queue, () => DownloadOptions.FromAppSettings(_currentSettings, string.Empty, isChannelMode: true));
+            queueView.Initialize(_services.Queue, text => txtStatusBar.Text = text);
+            _services.Queue.QueueDrained += OnQueueDrained;
             scheduleView.Initialize(_settingsService, _currentSettings, AppendOutput);
             LoadSettingsToUI();
             AttachSettingsEventHandlers();

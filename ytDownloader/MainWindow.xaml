@@ -27,10 +27,10 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <!--  메뉴바  -->
-            <RowDefinition Height="8*" />
-            <!--  TabControl (80%)  -->
-            <RowDefinition Height="2*" />
-            <!--  로그창 (20%)  -->
+            <RowDefinition Height="*" />
+            <!--  입력·탭·옵션  -->
+            <RowDefinition Height="Auto" />
+            <!--  상태 표시줄  -->
         </Grid.RowDefinitions>
 
         <!--  메뉴바  -->
@@ -69,98 +69,53 @@
             </MenuItem>
         </Menu>
 
-        <!--  메인 영역 (TabControl)  -->
-        <TabControl
-            Name="mainTabControl"
-            Grid.Row="1"
-            Margin="0,10,0,0"
-            Background="{DynamicResource WindowBackgroundBrush}"
-            BorderBrush="{DynamicResource BorderBrush}"
-            SelectionChanged="mainTabControl_SelectionChanged">
-            <!--  기본  -->
-            <TabItem Header="{DynamicResource Tab_BasicSettings}">
-                <Border
-                    Margin="10"
-                    Padding="15"
-                    Background="{DynamicResource SecondaryBackgroundBrush}"
-                    BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="6">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="3*" />
-                            <ColumnDefinition Width="2*" />
-                        </Grid.ColumnDefinitions>
+        <!--  메인 영역: 왼쪽 입력·탭, 오른쪽 기존 옵션 컨트롤(7단계에서 접히는 Options 로)  -->
+        <Grid Grid.Row="1" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*" />
+                <ColumnDefinition Width="2*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-                        <!--  좌측: URL 입력  -->
-                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                            <TextBlock
-                                Margin="5"
-                                FontWeight="Bold"
-                                Foreground="{DynamicResource PrimaryTextBrush}"
-                                Text="{DynamicResource Label_UrlInput}" />
-                            <DockPanel>
-                                <Button
-                                    Width="80"
-                                    Click="btnPaste_Click"
-                                    Content="{DynamicResource Button_Paste}"
-                                    ToolTip="{DynamicResource ToolTip_Paste}" />
-                                <Button
-                                    Width="80"
-                                    Click="btnUrlsClear_Click"
-                                    Content="{DynamicResource Button_Clear}"
-                                    ToolTip="{DynamicResource ToolTip_Clear}" />
-                                <Button
-                                    Width="160"
-                                    Click="btnDownload_Click"
-                                    Content="{DynamicResource Button_Download}"
-                                    ToolTip="{DynamicResource ToolTip_Download}" />
-                            </DockPanel>
-                            <TextBox
-                                Name="txtUrls"
-                                Height="60"
-                                AcceptsReturn="True"
-                                AllowDrop="True"
-                                Drop="txtUrls_Drop"
-                                PreviewDragOver="TextBox_PreviewDragOver"
-                                VerticalScrollBarVisibility="Auto" />
+            <views:InputPanel
+                x:Name="inputPanel"
+                Grid.Row="0"
+                Grid.Column="0"
+                Margin="0,0,10,10" />
 
-                            <TextBlock
-                                Margin="5,15,5,5"
-                                FontWeight="Bold"
-                                Foreground="{DynamicResource PrimaryTextBrush}"
-                                Text="{DynamicResource Label_ChannelPlaylist}" />
-                            <DockPanel>
-                                <Button
-                                    Width="80"
-                                    Click="btnChannelPaste_Click"
-                                    Content="{DynamicResource Button_Paste}"
-                                    ToolTip="{DynamicResource ToolTip_ChannelPaste}" />
-                                <Button
-                                    Width="80"
-                                    Click="btnChannelClear_Click"
-                                    Content="{DynamicResource Button_Clear}"
-                                    ToolTip="{DynamicResource ToolTip_ChannelClear}" />
-                                <Button
-                                    Width="200"
-                                    Click="btnChannelDownload_Click"
-                                    Content="{DynamicResource Button_ChannelDownload}"
-                                    ToolTip="{DynamicResource ToolTip_ChannelDownload}" />
-                            </DockPanel>
-                            <TextBox
-                                Name="txtChannelUrl"
-                                Height="60"
-                                AcceptsReturn="True"
-                                AllowDrop="True"
-                                Drop="txtChannelUrl_Drop"
-                                PreviewDragOver="TextBox_PreviewDragOver"
-                                VerticalScrollBarVisibility="Auto" />
-                        </StackPanel>
+            <TabControl
+                Name="mainTabControl"
+                Grid.Row="1"
+                Grid.Column="0"
+                Margin="0,0,10,0"
+                Background="{DynamicResource WindowBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                SelectionChanged="mainTabControl_SelectionChanged">
+                <TabItem Header="{DynamicResource Tab_Queue}">
+                    <views:QueueView x:Name="queueView" />
+                </TabItem>
+                <!--  기록: 5단계 HistoryView 자리  -->
+                <TabItem Header="{DynamicResource Tab_History}" />
+                <!--  예약 (수동 + 자동 통합)  -->
+                <TabItem Name="scheduleTabItem" Header="{DynamicResource Tab_Schedule}">
+                    <views:ScheduleView x:Name="scheduleView" />
+                </TabItem>
+            </TabControl>
 
-                        <!--  우측: 설정  -->
+            <!--  우측: 옵션  -->
+            <Border
+                Grid.Row="0"
+                Grid.RowSpan="2"
+                Grid.Column="1"
+                Padding="15"
+                Background="{DynamicResource SecondaryBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="6">
                         <ScrollViewer
-                            Grid.Column="1"
-                            Margin="10,0,0,0"
                             VerticalScrollBarVisibility="Auto">
                             <StackPanel>
                                 <!--  기본 설정  -->
@@ -303,93 +258,14 @@
                                 </StackPanel>
                             </StackPanel>
                         </ScrollViewer>
-                    </Grid>
-                </Border>
-            </TabItem>
+            </Border>
+        </Grid>
 
-            <!--  예약 (수동 + 자동 통합)  -->
-            <TabItem Name="scheduleTabItem" Header="{DynamicResource Tab_Schedule}">
-                <views:ScheduleView x:Name="scheduleView" />
-            </TabItem>
-        </TabControl>
-
-        <!--  로그 & 진행 상태  -->
-        <Border
+        <!--  상태 표시줄 (대기열 전체 중지·재개 안내)  -->
+        <TextBlock
+            Name="txtStatusBar"
             Grid.Row="2"
-            Grid.Column="0"
-            Grid.ColumnSpan="2"
-            Margin="0,10,0,0"
-            Padding="10"
-            Background="{DynamicResource SecondaryBackgroundBrush}"
-            CornerRadius="8">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-
-                <TextBox
-                    Name="txtOutput"
-                    Grid.Row="0"
-                    AcceptsReturn="True"
-                    Background="{DynamicResource LogBackgroundBrush}"
-                    BorderThickness="0"
-                    Foreground="{DynamicResource SecondaryTextBrush}"
-                    IsReadOnly="True"
-                    VerticalScrollBarVisibility="Auto" />
-
-                <StackPanel
-                    Grid.Row="1"
-                    Margin="0,10,0,0"
-                    VerticalAlignment="Center"
-                    Orientation="Horizontal">
-                    <!--  ProgressBar with percentage overlay  -->
-                    <Grid
-                        Width="700"
-                        Height="20"
-                        Margin="5">
-                        <ProgressBar
-                            Name="progressBar"
-                            Width="700"
-                            Height="20" />
-                        <TextBlock
-                            Name="txtProgress"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            FontWeight="Bold"
-                            Foreground="{DynamicResource PrimaryTextBrush}"
-                            Text="0%" />
-                    </Grid>
-                    <TextBlock
-                        Margin="15,0,5,0"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource PrimaryTextBrush}"
-                        Text="{DynamicResource Label_Speed}" />
-                    <TextBlock
-                        Name="txtSpeed"
-                        Width="80"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource SecondaryTextBrush}"
-                        Text="-" />
-                    <TextBlock
-                        Margin="15,0,5,0"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource PrimaryTextBrush}"
-                        Text="{DynamicResource Label_ETA}" />
-                    <TextBlock
-                        Name="txtEta"
-                        Width="80"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource SecondaryTextBrush}"
-                        Text="-" />
-                    <Button
-                        Name="btnStopDownload"
-                        Width="80"
-                        Click="btnStopDownload_Click"
-                        Content="{DynamicResource Button_Stop}"
-                        ToolTip="{DynamicResource ToolTip_Stop}" />
-                </StackPanel>
-            </Grid>
-        </Border>
+            Margin="0,6,0,0"
+            Foreground="{DynamicResource SecondaryTextBrush}" />
     </Grid>
 </Window>

@@ -26,8 +26,8 @@ namespace ytDownloader.Models
     /// <summary>실행 결과 구분(F2·F3)</summary>
     public enum DownloadOutcome { Completed, Failed, Cancelled }
 
-    /// <summary>실패 사유(F2·F3). 문구는 UI 가 사유별 리소스 키로 고른다</summary>
-    public enum DownloadFailureReason { None, YtDlpMissing, FfmpegMissing, FolderNotWritable, ProcessError, StopFailed }
+    /// <summary>실패 사유(F1·F2·F3). 문구는 UI 가 사유별 리소스 키로 고른다. InvalidUrl·UnknownFormat 은 사전 검사 거부(UrlInput.IsHttpUrl 거부 — http·https 아님·너무 김·사용자정보·공백·제어·형식 문자 / 프리셋 표에 없는 포맷)</summary>
+    public enum DownloadFailureReason { None, YtDlpMissing, FfmpegMissing, FolderNotWritable, ProcessError, StopFailed, InvalidUrl, UnknownFormat }
 
     /// <summary>
     /// 한 번의 실행 결과 (design D2).
