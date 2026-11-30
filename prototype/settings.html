@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ytDownloader 설정 창 목업</title>
+<!--
+  버리는 목업: docs/requirements/ui-revamp.md S4·S5 의 설정 창(약 640x560).
+  - 탭 4개: 일반 / 다운로드 기본값 / 도구 / 정보. 주소 끝 #general #dl #tools #about 로 탭을 바로 연다.
+  - 일반 탭의 언어·테마를 바꾸면 미리보기에도 바로 적용된다(앱에서도 즉시 적용 가정).
+  - 오른쪽 위 "목업 미리보기" 토글은 확인용이며 앱 기능이 아니다. 동작은 전부 가짜다.
+-->
+<style>
+:root{--bg:#dfe3ea;--win:#f3f3f3;--pn:#fff;--fg:#1b1b1b;--mu:#616161;--bd:#d1d1d1;--ac:#0067c0;--acf:#fff;--hv:#eaeaea;--ok:#0f7b0f;--wn:#8a5300;--sh:0 12px 40px rgba(0,0,0,.28)}
+:root[data-theme=dark]{--bg:#16181c;--win:#202020;--pn:#2b2b2b;--fg:#f3f3f3;--mu:#ababab;--bd:#3d3d3d;--ac:#4cc2ff;--acf:#000;--hv:#383838;--ok:#6ccb5f;--wn:#fce100;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px "Segoe UI",system-ui,sans-serif;padding:56px 16px 24px}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--pn);border:1px solid var(--bd);border-radius:4px;padding:4px 12px;cursor:pointer}
+button:hover{background:var(--hv)}button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--ac);color:var(--acf);border-color:var(--ac)}
+button.sm{padding:2px 8px;font-size:12px}
+input[type=text],input[type=number],select{background:var(--pn);border:1px solid var(--bd);border-radius:4px;padding:4px 6px}
+a{color:var(--ac)}
+.pv{position:fixed;top:10px;right:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;z-index:50}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:4px;overflow:hidden}
+.seg button{border:0;border-radius:0}.seg button.on{background:var(--ac);color:var(--acf)}
+.k{color:var(--mu)}
+.win{width:min(640px,100%);height:560px;margin:0 auto;display:flex;flex-direction:column;background:var(--win);border:1px solid var(--bd);border-radius:8px;box-shadow:var(--sh);overflow:hidden}
+.tb{display:flex;align-items:center;height:32px;padding-left:12px;background:var(--pn);gap:8px;user-select:none}
+.tb .t{flex:1}.tb .wb{border:0;border-radius:0;width:44px;height:32px;background:none}.tb .wb:hover{background:#c42b1c;color:#fff}
+.tabs{display:flex;gap:2px;padding:0 12px;background:var(--pn);border-bottom:1px solid var(--bd);overflow-x:auto}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 14px;white-space:nowrap}
+.tabs button.on{border-bottom-color:var(--ac);font-weight:600}
+.body{flex:1;overflow:auto;padding:14px 18px}
+.grp{background:var(--pn);border:1px solid var(--bd);border-radius:6px;padding:10px 14px;margin-bottom:10px}
+.grp h4{margin:0 0 8px;font-size:13px}
+.f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}.f>.lb{min-width:110px;color:var(--mu)}
+.f input[type=text]{flex:1;min-width:0}.f input[type=number]{width:64px}
+.hint{color:var(--mu);font-size:12px;margin:4px 0}
+.tool{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.tool .v{font-size:12px;color:var(--mu)}.tool .up{color:var(--wn)}.tool .okv{color:var(--ok)}
+.ft{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--bd);background:var(--pn)}
+.ft .m{flex:1;color:var(--mu);font-size:12px;min-width:0}
+.about{text-align:center;padding:16px 0}.about .logo{font-size:34px;color:#c42b1c}.about h2{margin:6px 0 2px}
+.links{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="pv">
+  <span class="k" data-en="Mock preview:">목업 미리보기:</span>
+  <span class="seg" id="pvTheme"><button data-v="light" data-en="Light">라이트</button><button data-v="dark" data-en="Dark">다크</button></span>
+  <span class="seg" id="pvLang"><button data-v="ko">한</button><button data-v="en">EN</button></span>
+  <a href="main.html" data-en="Main window">메인 창 목업</a>
+</div>
+
+<div class="win">
+  <div class="tb"><span class="t" data-en="Settings — ytDownloader">설정 — ytDownloader</span><button class="wb" data-st="설정 창을 닫습니다 (목업).|Closing settings (mock)." title="Close">&#10005;</button></div>
+  <div class="tabs">
+    <button data-p="general" data-en="General">일반</button><button data-p="dl" data-en="Download defaults">다운로드 기본값</button>
+    <button data-p="tools" data-en="Tools">도구</button><button data-p="about" data-en="About">정보</button>
+  </div>
+
+  <div class="body">
+    <section class="pane" id="general">
+      <div class="grp"><h4 data-en="Display">화면</h4>
+        <div class="f"><span class="lb" data-en="Language">언어</span>
+          <select id="sLang"><option value="ko">한국어</option><option value="en">English</option></select></div>
+        <div class="f"><span class="lb" data-en="Theme">테마</span>
+          <label><input type="radio" name="th" value="system" checked> <span data-en="System (default)">시스템 (기본)</span></label>
+          <label><input type="radio" name="th" value="light"> <span data-en="Light">라이트</span></label>
+          <label><input type="radio" name="th" value="dark"> <span data-en="Dark">다크</span></label></div>
+        <div class="hint" data-en="Language and theme apply immediately. On first install the theme follows Windows.">언어와 테마는 바로 적용됩니다. 처음 설치하면 테마는 Windows 설정을 따릅니다.</div>
+      </div>
+      <div class="grp"><h4 data-en="Notifications">알림</h4>
+        <label class="f"><input type="checkbox" checked> <span data-en="Notify when the queue finishes">큐가 모두 끝나면 알림</span></label>
+        <label class="f"><input type="checkbox" checked> <span data-en="Notify when an item fails">항목이 실패하면 알림</span></label>
+        <label class="f"><input type="checkbox"> <span data-en="Notify when a scheduled download runs">예약 다운로드가 실행되면 알림</span></label>
+      </div>
+      <div class="grp"><h4 data-en="Default save folder">기본 저장 폴더</h4>
+        <div class="f"><input type="text" value="D:\Downloads\ytDownloader"><button data-st="폴더 선택 대화상자 (목업).|Folder picker (mock)." data-en="Browse…">찾기…</button></div>
+        <div class="hint" data-en="Used as the initial folder in the main window's Options.">메인 창 Options 의 저장 폴더 초기값으로 쓰입니다.</div>
+      </div>
+    </section>
+
+    <section class="pane" id="dl" hidden>
+      <div class="hint" style="margin-bottom:8px" data-en="These are the initial values of Options in the main window. Changes there apply only to items being added.">메인 창 Options 의 초기값입니다. 메인 창에서 바꾼 값은 그때 넣는 항목에만 적용됩니다.</div>
+      <div class="grp">
+        <div class="f"><span class="lb" data-en="Format">포맷</span>
+          <select>
+            <optgroup label="영상 (mp4)" data-enl="Video (mp4)"><option data-en="Best quality">최고 화질</option><option selected>1080p</option><option>720p</option><option>480p</option></optgroup>
+            <optgroup label="오디오" data-enl="Audio"><option>MP3</option><option data-en="Original audio">원본 오디오</option><option>FLAC</option></optgroup>
+          </select></div>
+        <div class="f"><span class="lb" data-en="Save to">저장 폴더</span><input type="text" value="D:\Downloads\ytDownloader"><button class="sm" data-st="폴더 선택 대화상자 (목업).|Folder picker (mock)." data-en="Browse…">찾기…</button></div>
+        <div class="f"><span class="lb" data-en="Subtitles">자막</span><label><input type="checkbox" checked> <span data-en="On">켜기</span></label>
+          <select><option data-en="Korean (ko)">한국어 (ko)</option><option data-en="English (en)">영어 (en)</option><option data-en="Japanese (ja)">일본어 (ja)</option><option data-en="All available">가능한 모두</option></select>
+          <select><option>srt</option><option>vtt</option></select></div>
+        <div class="f"><span class="lb" data-en="Extras">추가</span><label><input type="checkbox" checked> <span data-en="Thumbnail">썸네일</span></label><label><input type="checkbox"> <span data-en="Structured folders">구조화 폴더</span></label></div>
+        <div class="f"><span class="lb" data-en="Playlist">재생목록</span><span data-en="Max">최대</span><input type="number" value="5" min="0"><span data-en="items (0 = all)">개 (0 = 전부)</span></div>
+        <div class="f"><span class="lb"></span><label><input type="checkbox"> <span data-en="Single video only (ignore playlist)">단일 영상만 (재생목록 무시)</span></label></div>
+      </div>
+    </section>
+
+    <section class="pane" id="tools" hidden>
+      <div class="grp"><div class="tool">
+        <h4 style="margin:0">yt-dlp</h4><button class="pri sm" data-up="yt" data-en="Update">업데이트</button>
+        <div class="v"><span data-en="Installed">설치됨</span> <span id="ytVer">2025.10.22</span> · <span class="up" id="ytState" data-en="Update available: 2025.11.12">업데이트 있음: 2025.11.12</span></div><span></span>
+        <div class="v" style="overflow-wrap:anywhere">C:\Users\me\AppData\Local\ytDownloader\tools\yt-dlp.exe</div><button class="sm" data-st="탐색기에서 설치 폴더를 엽니다 (목업).|Opening install folder in Explorer (mock)." data-en="Open folder">폴더 열기</button>
+      </div></div>
+      <div class="grp"><div class="tool">
+        <h4 style="margin:0">ffmpeg</h4><button class="pri sm" data-up="ff" data-en="Install">설치</button>
+        <div class="v"><span class="up" id="ffState" data-en="Not installed — needed for MP3/FLAC conversion and 1080p+ merging">설치 안 됨 — MP3·FLAC 변환과 1080p 이상 병합에 필요</span></div><span></span>
+        <div class="v" style="overflow-wrap:anywhere">C:\Users\me\AppData\Local\ytDownloader\tools\ffmpeg.exe</div><button class="sm" data-st="탐색기에서 설치 폴더를 엽니다 (목업).|Opening install folder in Explorer (mock)." data-en="Open folder">폴더 열기</button>
+      </div></div>
+      <div class="grp">
+        <div class="f"><span class="lb" data-en="Last checked">마지막 확인</span><span id="lastChk">2026-11-30 09:12</span><button class="sm" id="bCheck" data-en="Check now">지금 확인</button></div>
+        <div class="hint" data-en="Tools are checked once a day. They are no longer updated automatically on every launch; update here or from the main window banner.">도구는 하루에 한 번만 확인합니다. 시작할 때마다 자동 업데이트하지 않으며, 여기나 메인 창 배너에서 직접 업데이트합니다.</div>
+      </div>
+    </section>
+
+    <section class="pane" id="about" hidden>
+      <div class="about">
+        <div class="logo">&#9654;</div><h2>ytDownloader</h2>
+        <div><span data-en="Version">버전</span> 2.3.1 · <span class="k" data-en="New version 2.4.0 available">새 버전 2.4.0 있음</span></div>
+        <div class="links">
+          <a href="#about" data-st="브라우저로 GitHub 저장소를 엽니다 (목업).|Opening GitHub repository in browser (mock)." data-en="GitHub repository">GitHub 저장소</a>
+          <a href="#about" data-st="브라우저로 릴리스 노트를 엽니다 (목업).|Opening release notes in browser (mock)." data-en="Release notes">릴리스 노트</a>
+          <a href="#about" data-st="브라우저로 이슈 페이지를 엽니다 (목업).|Opening issue page in browser (mock)." data-en="Report a problem">문제 신고</a>
+          <a href="#about" data-st="라이선스 정보를 엽니다 (목업).|Opening license info (mock)." data-en="Licenses">라이선스</a>
+        </div>
+        <div class="hint" data-en="Uses yt-dlp and ffmpeg. .NET 8 WPF · Windows">yt-dlp·ffmpeg 를 사용합니다. .NET 8 WPF · Windows</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="ft"><span class="m" id="sb"></span>
+    <button class="pri" data-st="설정을 저장하고 창을 닫습니다 (목업).|Saved and closed (mock)." data-en="OK">확인</button>
+    <button data-st="바꾼 내용을 버리고 창을 닫습니다 (목업).|Discarded and closed (mock)." data-en="Cancel">취소</button>
+    <button data-st="설정을 저장했습니다 (목업).|Settings saved (mock)." data-en="Apply">적용</button></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],R=document.documentElement;
+let lang='ko';
+const L=(k,e)=>lang==='en'?e:k;
+function st(k,e){const b=$('#sb');b.dataset.ko=k;b.dataset.en=e;b.textContent=L(k,e)}
+function save(){try{localStorage.setItem('ytdl-mock',JSON.stringify({theme:R.dataset.theme,lang}))}catch(err){st('미리보기 설정을 저장하지 못했습니다.','Could not save preview settings.')}}
+function setTheme(t){R.dataset.theme=t;$$('#pvTheme button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));save()}
+function setLang(l){lang=l;R.lang=l;$('#sLang').value=l;
+  $$('[data-en]').forEach(e=>{e.dataset.ko??=e.textContent;e.textContent=l==='en'?e.dataset.en:e.dataset.ko});
+  $$('[data-enl]').forEach(e=>{e.dataset.kol??=e.label;e.label=l==='en'?e.dataset.enl:e.dataset.kol});
+  $$('#pvLang button').forEach(b=>b.classList.toggle('on',b.dataset.v===l));save()}
+function showTab(id){if(!document.getElementById(id))id='general';
+  $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));$$('.pane').forEach(p=>p.hidden=p.id!==id)}
+
+$$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.p));
+$$('#pvTheme button').forEach(b=>b.onclick=()=>setTheme(b.dataset.v));
+$$('#pvLang button').forEach(b=>b.onclick=()=>setLang(b.dataset.v));
+$('#sLang').onchange=e=>setLang(e.target.value);
+$$('[name=th]').forEach(r=>r.onchange=()=>setTheme(r.value==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):r.value));
+document.addEventListener('click',e=>{const m=e.target.closest('[data-st]');if(m){e.preventDefault();st(...m.dataset.st.split('|'))}});
+
+/* 도구: 가짜 업데이트(1.5초 뒤 최신 상태로 바뀜) */
+function setText(el,k,e){el.dataset.ko=k;el.dataset.en=e;el.textContent=L(k,e)}
+$$('[data-up]').forEach(b=>b.onclick=()=>{b.disabled=true;setText(b,'진행 중…','Working…');
+  setTimeout(()=>{setText(b,'최신','Up to date');
+    if(b.dataset.up==='yt'){$('#ytVer').textContent='2025.11.12';setText($('#ytState'),'최신 상태','Up to date');$('#ytState').className='okv'}
+    else{setText($('#ffState'),'설치됨 7.1 · 최신 상태','Installed 7.1 · Up to date');$('#ffState').className='okv'}
+    st('도구를 업데이트했습니다 (목업).','Tool updated (mock).')},1500)});
+$('#bCheck').onclick=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');
+  $('#lastChk').textContent=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;st('업데이트를 확인했습니다 (목업).','Checked for updates (mock).')};
+
+let pref={};try{pref=JSON.parse(localStorage.getItem('ytdl-mock'))||{}}catch(err){pref={}}
+setTheme(pref.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));setLang(pref.lang||'ko');
+showTab(location.hash.slice(1));addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+</script>
+</body>
+</html>

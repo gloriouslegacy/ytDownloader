@@ -1,5 +1,6 @@
 ﻿using System.Configuration;
 using System.Data;
+using System.Diagnostics;
 using System.Windows;
 using ytDownloader.Services;
 
@@ -18,11 +19,36 @@ namespace ytDownloader
             var settingsService = new SettingsService();
             var settings = settingsService.LoadSettings();
 
-            // 저장된 테마 적용
-            ApplyTheme(settings.Theme);
+            // 저장된 테마 적용 (실패 시 App.xaml 기본 다크 테마 유지)
+            try
+            {
+                ApplyTheme(settings.Theme);
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceWarning($"theme_apply_failed theme={settings.Theme} error={ex}");
+            }
 
-            // 저장된 언어 적용
-            ApplyLanguage(settings.Language);
+            // 저장된 언어 적용 (실패 시 언어 사전이 빠졌으면 한국어 로드 시도)
+            try
+            {
+                ApplyLanguage(settings.Language);
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceWarning($"language_apply_failed language={settings.Language} error={ex}");
+                if (FindDictionary("Korean.xaml", "English.xaml") == null)
+                {
+                    try
+                    {
+                        ApplyLanguage("ko");
+                    }
+                    catch (Exception fallbackEx)
+                    {
+                        Trace.TraceWarning($"language_fallback_failed language=ko error={fallbackEx}");
+                    }
+                }
+            }
 
             // 스케줄러 모드 확인 (헤드리스 모드)
             bool isScheduledMode = e.Args != null && e.Args.Length > 0 && e.Args[0] == "--scheduled";
@@ -41,81 +67,40 @@ namespace ytDownloader
             mainWindow.Show();
         }
 
-        private void ApplyTheme(string theme)
+        /// <summary>
+        /// 테마 리소스 사전 교체. 실패는 호출자가 처리한다(MainWindow 도 이것을 호출)
+        /// </summary>
+        internal void ApplyTheme(string theme)
         {
-            try
+            var existingTheme = FindDictionary("LightTheme.xaml", "DarkTheme.xaml");
+            if (existingTheme != null)
             {
-                var dictionaries = this.Resources.MergedDictionaries;
-
-                // 기존 테마 제거
-                var existingTheme = dictionaries.FirstOrDefault(d =>
-                    d.Source != null && (d.Source.OriginalString.Contains("LightTheme.xaml") || d.Source.OriginalString.Contains("DarkTheme.xaml")));
-                if (existingTheme != null)
-                {
-                    dictionaries.Remove(existingTheme);
-                }
-
-                string themeFile = theme == "Light" ? "Themes/LightTheme.xaml" : "Themes/DarkTheme.xaml";
-                var themeDict = new ResourceDictionary
-                {
-                    Source = new Uri(themeFile, UriKind.Relative)
-                };
-
-                dictionaries.Insert(0, themeDict);
+                Resources.MergedDictionaries.Remove(existingTheme);
             }
-            catch
-            {
-                // 테마 적용 실패시 기본 다크 테마 사용
-            }
+
+            string themeFile = theme == "Light" ? "Themes/LightTheme.xaml" : "Themes/DarkTheme.xaml";
+
+            // 테마는 맨 앞에 삽입하여 우선순위 보장
+            Resources.MergedDictionaries.Insert(0, new ResourceDictionary { Source = new Uri(themeFile, UriKind.Relative) });
         }
 
-        private void ApplyLanguage(string language)
+        /// <summary>
+        /// 언어 리소스 사전 교체. 실패는 호출자가 처리한다(MainWindow 도 이것을 호출)
+        /// </summary>
+        internal void ApplyLanguage(string language)
         {
-            try
+            var existingLanguage = FindDictionary("Korean.xaml", "English.xaml");
+            if (existingLanguage != null)
             {
-                var dictionaries = this.Resources.MergedDictionaries;
-
-                // 기존 언어 리소스 제거
-                var existingLanguage = dictionaries.FirstOrDefault(d =>
-                    d.Source != null && (d.Source.OriginalString.Contains("Korean.xaml") || d.Source.OriginalString.Contains("English.xaml")));
-                if (existingLanguage != null)
-                {
-                    dictionaries.Remove(existingLanguage);
-                }
-
-                string languageFile = language == "en" ? "Resources/English.xaml" : "Resources/Korean.xaml";
-                var languageDict = new ResourceDictionary
-                {
-                    Source = new Uri(languageFile, UriKind.Relative)
-                };
-
-                dictionaries.Add(languageDict);
+                Resources.MergedDictionaries.Remove(existingLanguage);
             }
-            catch
-            {
-                // 언어 적용 실패시 기본 한국어 로드 시도
-                try
-                {
-                    var dictionaries = this.Resources.MergedDictionaries;
 
-                    // 언어 리소스가 없는지 확인
-                    var hasLanguageResource = dictionaries.Any(d =>
-                        d.Source != null && (d.Source.OriginalString.Contains("Korean.xaml") || d.Source.OriginalString.Contains("English.xaml")));
-
-                    if (!hasLanguageResource)
-                    {
-                        var koreanDict = new ResourceDictionary
-                        {
-                            Source = new Uri("Resources/Korean.xaml", UriKind.Relative)
-                        };
-                        dictionaries.Add(koreanDict);
-                    }
-                }
-                catch
-                {
-                    // 기본 언어 로드도 실패한 경우 무시 (App.xaml에 이미 포함됨)
-                }
-            }
+            string languageFile = language == "en" ? "Resources/English.xaml" : "Resources/Korean.xaml";
+            Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri(languageFile, UriKind.Relative) });
         }
+
+        private ResourceDictionary? FindDictionary(string fileA, string fileB) =>
+            Resources.MergedDictionaries.FirstOrDefault(d =>
+                d.Source != null && (d.Source.OriginalString.Contains(fileA) || d.Source.OriginalString.Contains(fileB)));
     }
 }

@@ -309,15 +309,8 @@
                 <ComboBox
                     Name="cmbSchedulerFormat"
                     Margin="0,0,0,10"
-                    ToolTip="{DynamicResource ToolTip_Format}">
-                    <ComboBoxItem Content="{DynamicResource Format_BestVideo}" />
-                    <ComboBoxItem Content="{DynamicResource Format_Video1080p}" />
-                    <ComboBoxItem Content="{DynamicResource Format_Video720p}" />
-                    <ComboBoxItem Content="{DynamicResource Format_Video480p}" />
-                    <ComboBoxItem Content="{DynamicResource Format_AudioMP3}" />
-                    <ComboBoxItem Content="{DynamicResource Format_AudioBest}" />
-                    <ComboBoxItem Content="{DynamicResource Format_AudioFLAC}" />
-                </ComboBox>
+                    SelectedValuePath="Tag"
+                    ToolTip="{DynamicResource ToolTip_Format}" />
 
                 <!--  자막 설정  -->
                 <CheckBox

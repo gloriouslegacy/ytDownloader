@@ -2,6 +2,7 @@ using System.IO;
 using System.Runtime.Versioning;
 using System.Windows;
 using System.Windows.Controls;
+using ytDownloader.Localization;
 using ytDownloader.Services;
 using ytDownloader.Models;
 
@@ -40,7 +41,7 @@ namespace ytDownloader
             {
                 txtSchedulerChannelUrl.Text = settings.ChannelUrl ?? "";
                 txtSchedulerSavePath.Text = settings.SavePath ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
-                cmbSchedulerFormat.SelectedIndex = (int)settings.Format;
+                cmbSchedulerFormat.SelectedValue = settings.Format;
                 chkSchedulerSubtitle.IsChecked = settings.DownloadSubtitle;
                 SetComboBoxValue(cmbSchedulerSubtitleFormat, settings.SubtitleFormat ?? "srt");
                 SetComboBoxValue(cmbSchedulerSubtitleLang, settings.SubtitleLang ?? "ko");
@@ -99,7 +100,7 @@ namespace ytDownloader
             }
 
             // 제목 변경
-            this.Title = "자동 예약 편집";
+            this.Title = Loc.T("Dialog_EditAutoSchedule");
         }
 
         /// <summary>
@@ -110,7 +111,14 @@ namespace ytDownloader
             // 자동 예약 설정은 기본 설정값을 참조하지 않고 독립된 기본값 사용
             txtSchedulerChannelUrl.Text = "";
             txtSchedulerSavePath.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
-            cmbSchedulerFormat.SelectedIndex = 0; // 최고화질
+            // 포맷 콤보: 프리셋 표(design D10)로 채우고 SelectedValue = VideoFormat 으로 묶는다
+            cmbSchedulerFormat.ItemsSource = FormatPreset.All.Select(p =>
+            {
+                var item = new ComboBoxItem { Tag = p.Id };
+                item.SetResourceReference(ContentProperty, p.ResourceKey);
+                return item;
+            }).ToList();
+            cmbSchedulerFormat.SelectedValue = VideoFormat.BestVideo;
             chkSchedulerSubtitle.IsChecked = true;
             SetComboBoxValue(cmbSchedulerSubtitleFormat, "srt");
             SetComboBoxValue(cmbSchedulerSubtitleLang, "ko");
@@ -241,7 +249,7 @@ namespace ytDownloader
             var tasks = _schedulerService.GetAllScheduledTasks();
             if (tasks.Count == 0)
             {
-                lstScheduledTasks.Items.Add("등록된 스케줄이 없습니다.");
+                lstScheduledTasks.Items.Add(Loc.T("Message_NoRegisteredSchedules"));
             }
             else
             {
@@ -264,26 +272,26 @@ namespace ytDownloader
 
             if (selectedFrequency == null || selectedHour == null || selectedMinute == null)
             {
-                MessageBox.Show("모든 항목을 선택해주세요.", "입력 오류", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Message_SelectAllFields"), Loc.T("Dialog_InputError"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             // 입력값 검증
             if (string.IsNullOrWhiteSpace(txtSchedulerChannelUrl.Text))
             {
-                MessageBox.Show("채널 URL을 입력해주세요.", "입력 오류", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Message_EnterChannelUrl"), Loc.T("Dialog_InputError"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(txtSchedulerSavePath.Text))
             {
-                MessageBox.Show("저장 경로를 선택해주세요.", "입력 오류", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Message_SelectSavePath"), Loc.T("Dialog_InputError"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             if (!int.TryParse(txtSchedulerMaxDownloads.Text, out int maxDownloads) || maxDownloads < 0)
             {
-                MessageBox.Show("최대 다운로드 개수를 올바르게 입력해주세요. (0은 무한)", "입력 오류", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Message_InvalidMaxDownloads"), Loc.T("Dialog_InputError"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -311,7 +319,7 @@ namespace ytDownloader
                     TaskName = taskName,
                     ChannelUrl = txtSchedulerChannelUrl.Text.Trim(),
                     SavePath = txtSchedulerSavePath.Text,
-                    Format = (VideoFormat)(cmbSchedulerFormat.SelectedIndex >= 0 ? cmbSchedulerFormat.SelectedIndex : 0),
+                    Format = cmbSchedulerFormat.SelectedValue is VideoFormat format ? format : VideoFormat.BestVideo,
                     DownloadSubtitle = chkSchedulerSubtitle.IsChecked ?? false,
                     SubtitleFormat = GetComboBoxValue(cmbSchedulerSubtitleFormat),
                     SubtitleLang = GetComboBoxValue(cmbSchedulerSubtitleLang),
@@ -325,17 +333,11 @@ namespace ytDownloader
                 // 개별 파일로 저장
                 _settingsService.SaveSchedulerSettings(schedulerSettings);
 
-                string successMessage = _editingTask != null
-                    ? $"자동 예약이 수정되었습니다.\n\n" +
-                      $"실행 주기: {selectedFrequency.Content}\n" +
-                      $"실행 시간: {hour:D2}:{minute:D2}\n\n" +
-                      $"예약된 채널들이 지정한 시간에 자동으로 다운로드됩니다."
-                    : $"자동 예약이 등록되었습니다.\n\n" +
-                      $"실행 주기: {selectedFrequency.Content}\n" +
-                      $"실행 시간: {hour:D2}:{minute:D2}\n\n" +
-                      $"예약된 채널들이 지정한 시간에 자동으로 다운로드됩니다.";
+                string successMessage = Loc.T(
+                    _editingTask != null ? "Message_AutoScheduleEdited" : "Message_AutoScheduleRegistered",
+                    selectedFrequency.Content, $"{hour:D2}:{minute:D2}");
 
-                string successTitle = _editingTask != null ? "수정 완료" : "등록 완료";
+                string successTitle = Loc.T(_editingTask != null ? "Dialog_EditComplete" : "Dialog_RegisterComplete");
 
                 MessageBox.Show(successMessage, successTitle, MessageBoxButton.OK, MessageBoxImage.Information);
                 UpdateStatus();
@@ -344,11 +346,9 @@ namespace ytDownloader
             }
             else
             {
-                string errorMessage = _editingTask != null
-                    ? "자동 예약 수정에 실패했습니다.\n관리자 권한이 필요할 수 있습니다."
-                    : "자동 예약 등록에 실패했습니다.\n관리자 권한이 필요할 수 있습니다.";
+                string errorMessage = Loc.T(_editingTask != null ? "Message_AutoScheduleEditFailed" : "Message_AutoScheduleRegisterFailed");
 
-                string errorTitle = _editingTask != null ? "수정 실패" : "등록 실패";
+                string errorTitle = Loc.T(_editingTask != null ? "Dialog_EditFailed" : "Dialog_RegisterFailed");
 
                 MessageBox.Show(errorMessage, errorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
             }
@@ -361,14 +361,14 @@ namespace ytDownloader
         {
             if (lstScheduledTasks.SelectedItem == null)
             {
-                MessageBox.Show("삭제할 스케줄을 선택해주세요.", "알림", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Loc.T("Message_SelectScheduleToDelete"), Loc.T("Dialog_Notice"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
             // "등록된 스케줄이 없습니다." 문자열 체크
             if (lstScheduledTasks.SelectedItem is string)
             {
-                MessageBox.Show("삭제할 스케줄을 선택해주세요.", "알림", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Loc.T("Message_SelectScheduleToDelete"), Loc.T("Dialog_Notice"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -379,8 +379,8 @@ namespace ytDownloader
             }
 
             var result = MessageBox.Show(
-                "선택한 자동 예약을 삭제하시겠습니까?",
-                "확인",
+                Loc.T("Message_ConfirmDeleteSelectedAutoSchedule"),
+                Loc.T("Dialog_Confirm"),
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question
             );
@@ -394,14 +394,14 @@ namespace ytDownloader
                     // 관련 스케줄러 설정 파일도 함께 삭제
                     _settingsService.DeleteSchedulerSettings(selectedTask.TaskName);
 
-                    MessageBox.Show("자동 예약이 삭제되었습니다.", "삭제 완료", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(Loc.T("Message_AutoScheduleDeleted"), Loc.T("Dialog_DeleteComplete"), MessageBoxButton.OK, MessageBoxImage.Information);
                     UpdateStatus();
                 }
                 else
                 {
                     MessageBox.Show(
-                        "자동 예약 삭제에 실패했습니다.\n관리자 권한이 필요할 수 있습니다.",
-                        "삭제 실패",
+                        Loc.T("Message_AutoScheduleDeleteFailed"),
+                        Loc.T("Dialog_DeleteFailed"),
                         MessageBoxButton.OK,
                         MessageBoxImage.Error
                     );
@@ -418,13 +418,13 @@ namespace ytDownloader
 
             if (tasks.Count == 0)
             {
-                MessageBox.Show("삭제할 스케줄이 없습니다.", "알림", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Loc.T("Message_NoAutoSchedulesToDelete"), Loc.T("Dialog_Notice"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
             var result = MessageBox.Show(
-                $"모든 자동 예약({tasks.Count}개)을 삭제하시겠습니까?",
-                "전체 삭제 확인",
+                Loc.T("Message_ConfirmDeleteAllAutoSchedules", tasks.Count),
+                Loc.T("Dialog_DeleteAllConfirm"),
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question
             );
@@ -443,8 +443,8 @@ namespace ytDownloader
                 {
 
                     MessageBox.Show(
-                        $"{deletedCount}개의 자동 예약이 삭제되었습니다.",
-                        "삭제 완료",
+                        Loc.T("Message_AutoSchedulesDeleted", deletedCount),
+                        Loc.T("Dialog_DeleteComplete"),
                         MessageBoxButton.OK,
                         MessageBoxImage.Information
                     );
@@ -453,8 +453,8 @@ namespace ytDownloader
                 else
                 {
                     MessageBox.Show(
-                        "자동 예약 삭제에 실패했습니다.\n관리자 권한이 필요할 수 있습니다.",
-                        "삭제 실패",
+                        Loc.T("Message_AutoScheduleDeleteFailed"),
+                        Loc.T("Dialog_DeleteFailed"),
                         MessageBoxButton.OK,
                         MessageBoxImage.Error
                     );

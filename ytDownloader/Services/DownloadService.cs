@@ -1,349 +1,257 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
-using System.Text.RegularExpressions;
 using ytDownloader.Models;
 
 namespace ytDownloader.Services
 {
     /// <summary>
-    /// 다운로드 진행 상태 데이터
+    /// yt-dlp 1회 실행 (design D2, IDownloader 구현): 사전 검사 → 실행 → 출력 해석 → 종료 판정.
+    /// 인스턴스에 실행 상태가 없어 호출마다 독립이다.
     /// </summary>
-    public class DownloadProgressEventArgs : EventArgs
+    public class DownloadService : IDownloader
     {
-        public double Percent { get; set; }
-        public string Speed { get; set; } = string.Empty;
-        public string Eta { get; set; } = string.Empty;
-    }
+        /// <summary>취소 때 프로세스 트리 종료 후 기다리는 시간(F3, design D2)</summary>
+        private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(5);
 
-    /// <summary>
-    /// 다운로드 서비스
-    /// </summary>
-    public class DownloadService
-    {
-        private readonly string _toolsPath;
         private readonly string _ytdlpPath;
         private readonly string _ffmpegPath;
-        private Process? _currentProcess;
-        private readonly List<Process> _runningProcesses = new List<Process>();
-        private readonly object _processLock = new object();
-        private bool _isCancelled = false;
-
-        /// <summary>
-        /// 로그 메시지 출력 이벤트
-        /// </summary>
-        public event Action<string>? LogMessage;
-
-        /// <summary>
-        /// 다운로드 진행 상태 이벤트
-        /// </summary>
-        public event EventHandler<DownloadProgressEventArgs>? ProgressChanged;
-
-        /// <summary>
-        /// 다운로드 완료 이벤트
-        /// </summary>
-        public event EventHandler? DownloadCompleted;
-
-        /// <summary>
-        /// 현재 다운로드 중인지 여부
-        /// </summary>
-        public bool IsDownloading => _currentProcess != null && !_currentProcess.HasExited;
 
         public DownloadService()
         {
-            _toolsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "tools");
-            _ytdlpPath = Path.Combine(_toolsPath, "yt-dlp.exe");
-            _ffmpegPath = Path.Combine(_toolsPath, "ffmpeg.exe");
+            string toolsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "tools");
+            _ytdlpPath = Path.Combine(toolsPath, "yt-dlp.exe");
+            _ffmpegPath = Path.Combine(toolsPath, "ffmpeg.exe");
         }
 
-        /// <summary>
-        /// 다운로드 취소
-        /// </summary>
-        public void CancelDownload()
+        /// <summary>사전 검사(File.Exists·FolderProbe)·프로세스 시작이 호출 스레드(UI)를 막지 않게 스레드 풀에서 돈다(Task.Yield 는 UI 문맥으로 돌아와 쓰지 않음)</summary>
+        public Task<DownloadResult> RunAsync(DownloadOptions options, string correlationId, IProgress<DownloadEvent> events, CancellationToken ct) =>
+            Task.Run(() => RunCoreAsync(options, correlationId, events, ct));
+
+        private async Task<DownloadResult> RunCoreAsync(DownloadOptions options, string correlationId, IProgress<DownloadEvent> events, CancellationToken ct)
         {
+            var clock = Stopwatch.StartNew();
+            bool ffmpegAvailable = File.Exists(_ffmpegPath);
+            DownloadFailureReason precheck = Precheck(options, correlationId, ffmpegAvailable, events);
+            if (precheck != DownloadFailureReason.None)
+            {
+                Trace.TraceWarning($"download_precheck_failed id={correlationId} reason={precheck}");
+                return new DownloadResult(DownloadOutcome.Failed, precheck, null, null, 0, 0);
+            }
+
+            // 채널 버튼(IsChannelMode)도 재생목록으로 판정한다
+            bool isPlaylist = options.IsChannelMode || !options.SingleVideoOnly;
+            Trace.TraceInformation($"download_start id={correlationId} format={options.Format} playlist={isPlaylist} ffmpeg={ffmpegAvailable}");
+            events.Report(new DownloadEvent.Progress(DownloadStage.Download, 0, null, null, null, null));
+            // 허용 문자가 아닌 자막 언어 → YtDlpArguments 가 자막 옵션을 빼고 진행
+            if (options.DownloadSubtitle && !YtDlpArguments.IsSafeSubtitleLang(options.SubtitleLang))
+            {
+                Trace.TraceWarning($"download_subtitle_lang_rejected id={correlationId}");
+                events.Report(new DownloadEvent.Log(new LogEntry("Message_SubtitleLangInvalid", Array.Empty<object?>(), null)));
+            }
+
+            var psi = new ProcessStartInfo
+            {
+                FileName = _ytdlpPath,
+                RedirectStandardError = true,
+                RedirectStandardOutput = true,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8
+            };
+            // 토큰마다 따로 넘겨 값 안의 따옴표·공백이 인자 경계를 바꾸지 못하게 한다(Arguments 문자열 조립 금지)
+            foreach (string arg in YtDlpArguments.Build(options, DateTime.Now, ffmpegAvailable))
+                psi.ArgumentList.Add(arg);
+            // 환경 변수 설정으로 UTF-8 출력 강제
+            psi.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
+            psi.EnvironmentVariables["PYTHONUTF8"] = "1";
+
+            using var proc = new Process { StartInfo = psi };
             try
             {
-                _isCancelled = true;
-
-                lock (_processLock)
-                {
-                    // 모든 실행 중인 프로세스 종료
-                    foreach (var process in _runningProcesses.ToList())
-                    {
-                        try
-                        {
-                            if (process != null && !process.HasExited)
-                            {
-                                // 프로세스 트리 전체 종료 (자식 프로세스 포함)
-                                // .NET 5.0 이상에서는 Kill(true)를 사용하여 자식 프로세스도 함께 종료
-                                process.Kill(entireProcessTree: true);
-                            }
-                        }
-                        catch
-                        {
-                            // 개별 프로세스 종료 실패는 무시
-                        }
-                    }
-
-                    _runningProcesses.Clear();
-                    _currentProcess = null;
-                }
-
-                LogMessage?.Invoke("⏹️ 모든 다운로드가 취소되었습니다.");
+                proc.Start();
             }
-            catch (Exception ex)
+            catch (Win32Exception ex)
             {
-                LogMessage?.Invoke($"❌ 다운로드 취소 오류: {ex.Message}");
+                Trace.TraceError($"download_process_start_failed id={correlationId} error={ex}");
+                return new DownloadResult(DownloadOutcome.Failed, DownloadFailureReason.ProcessError, null, null, 0, 0);
             }
+
+            // 파서는 스레드 비안전 → stdout·stderr 두 줄 읽기의 Parse·Report 를 gate 로 직렬화
+            var parser = new YtDlpOutputParser();
+            var gate = new object();
+            // StopFailed 로 반환한 뒤에는 Report 하지 않는다(gate 안에서만 읽고 쓴다)
+            bool stopped = false;
+            void OnLine(string line)
+            {
+                lock (gate)
+                {
+                    if (stopped)
+                        return;
+                    foreach (DownloadEvent ev in parser.Parse(line))
+                        events.Report(ev is DownloadEvent.VideoDone done ? done with { SizeBytes = FileSize(done.FilePath, options.SavePath, correlationId) } : ev);
+                }
+            }
+            Task pumps = Task.WhenAll(PumpAsync(proc.StandardOutput, OnLine, correlationId), PumpAsync(proc.StandardError, OnLine, correlationId));
+
+            bool cancelled = false;
+            try
+            {
+                await proc.WaitForExitAsync(ct).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                cancelled = true;
+                if (!await StopAsync(proc, correlationId).ConfigureAwait(false))
+                {
+                    Trace.TraceError($"download_stop_failed id={correlationId} elapsed_ms={clock.ElapsedMilliseconds}");
+                    // 프로세스가 살아 있어 읽기는 반환 뒤에도 돈다 → 그 뒤 읽기 예외는 여기서 관찰(미관찰 예외 방지)
+                    _ = pumps.ContinueWith(t => Trace.TraceWarning($"download_pump_failed id={correlationId} error={t.Exception}"), TaskContinuationOptions.OnlyOnFaulted);
+                    lock (gate)
+                    {
+                        stopped = true;
+                        return new DownloadResult(DownloadOutcome.Failed, DownloadFailureReason.StopFailed, null, parser.LastErrorLine, parser.DoneCount, 0);
+                    }
+                }
+            }
+            await pumps.ConfigureAwait(false);
+
+            DownloadResult result = YtDlpOutputParser.Judge(proc.ExitCode, cancelled, isPlaylist, parser.DoneCount, parser.ErrorCount, parser.LastErrorLine);
+            Trace.TraceInformation($"download_end id={correlationId} outcome={result.Outcome} reason={result.Reason} exit={result.ExitCode} done={result.DoneCount} failed={result.FailedVideoCount} elapsed_ms={clock.ElapsedMilliseconds}");
+            return result;
         }
 
-        /// <summary>
-        /// 다운로드 시작
-        /// </summary>
-        public async Task StartDownloadAsync(DownloadOptions options)
+        /// <summary>사전 검사(F1·F2): http·https URL 아님 → yt-dlp 없음 → 표에 없는 포맷 → ffmpeg 필요 프리셋인데 ffmpeg·대안 인자 없음 → 저장 폴더 쓰기 불가 순. 통과면 None</summary>
+        private DownloadFailureReason Precheck(DownloadOptions options, string correlationId, bool ffmpegAvailable, IProgress<DownloadEvent> events)
         {
-            if (!File.Exists(_ytdlpPath) || !File.Exists(_ffmpegPath))
+            // shortcut: 맞는 사유 값이 없어 URL·포맷 거부는 ProcessError + LogEntry 키로 구분, DownloadFailureReason 에 사유 값이 생기면 교체
+            if (options.Url is null
+                || (!options.Url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                    && !options.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
             {
-                LogMessage?.Invoke("❌ tools 폴더에 yt-dlp.exe 또는 ffmpeg.exe가 없습니다.");
-                return;
+                Trace.TraceWarning($"download_url_rejected id={correlationId}");
+                events.Report(new DownloadEvent.Log(new LogEntry("Message_DownloadUrlRejected", Array.Empty<object?>(), null)));
+                return DownloadFailureReason.ProcessError;
             }
 
-            if (string.IsNullOrWhiteSpace(options.SavePath))
+            if (!File.Exists(_ytdlpPath))
+                return DownloadFailureReason.YtDlpMissing;
+
+            // 표에 없는 포맷(손상된 설정 파일)은 -P·-o 없이 작업 폴더에 저장되므로 실행하지 않는다
+            FormatPreset? preset = FormatPreset.All.FirstOrDefault(p => p.Id == options.Format);
+            if (preset is null)
             {
-                LogMessage?.Invoke("❌ 저장 경로가 비어 있습니다.");
-                return;
+                Trace.TraceWarning($"download_format_unknown id={correlationId} format={options.Format}");
+                events.Report(new DownloadEvent.Log(new LogEntry("Message_UnknownFormat", Array.Empty<object?>(), null)));
+                return DownloadFailureReason.ProcessError;
             }
+            if (!ffmpegAvailable && preset is { RequiresFfmpeg: true, ArgsWithoutFfmpeg: null })
+                return DownloadFailureReason.FfmpegMissing;
 
-            Directory.CreateDirectory(options.SavePath);
+            return FolderProbe.CanWrite(options.SavePath, correlationId) ? DownloadFailureReason.None : DownloadFailureReason.FolderNotWritable;
+        }
 
-            string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            StringBuilder args = new StringBuilder();
-
-            // 한글 출력을 위한 환경 변수 설정을 위해 args에 추가
-            args.Append("--encoding utf-8 ");
-
-            // 포맷에 따른 옵션 설정
-            switch (options.Format)
-            {
-                case VideoFormat.BestVideo:
-                    {
-                        string outputTemplate = $"%(title)s_{timestamp}_best.%(ext)s";
-                        args.Append($"-o \"{Path.Combine(options.SavePath, outputTemplate)}\" ");
-                        args.Append("-f bestvideo+bestaudio ");
-                        break;
-                    }
-                case VideoFormat.Video1080p:
-                    {
-                        string outputTemplate = $"%(title)s_{timestamp}_1080p.%(ext)s";
-                        args.Append($"-o \"{Path.Combine(options.SavePath, outputTemplate)}\" ");
-                        args.Append("-f \"bestvideo[height=1080]+bestaudio/best[height=1080]\" ");
-                        break;
-                    }
-                case VideoFormat.Video720p:
-                    {
-                        string outputTemplate = $"%(title)s_{timestamp}_720p.%(ext)s";
-                        args.Append($"-o \"{Path.Combine(options.SavePath, outputTemplate)}\" ");
-                        args.Append("-f \"bestvideo[height=720]+bestaudio/best[height=720]\" ");
-                        break;
-                    }
-                case VideoFormat.Video480p:
-                    {
-                        string outputTemplate = $"%(title)s_{timestamp}_480p.%(ext)s";
-                        args.Append($"-o \"{Path.Combine(options.SavePath, outputTemplate)}\" ");
-                        args.Append("-f \"bestvideo[height=480]+bestaudio/best[height=480]\" ");
-                        break;
-                    }
-                case VideoFormat.AudioMP3:
-                    {
-                        string outputTemplate = $"%(title)s_{timestamp}_audio_mp3.%(ext)s";
-                        args.Append($"-o \"{Path.Combine(options.SavePath, outputTemplate)}\" ");
-                        args.Append("--extract-audio --audio-format mp3 --audio-quality 0 ");
-                        args.Append("--embed-thumbnail --add-metadata ");
-                        break;
-                    }
-                case VideoFormat.AudioBest:
-                    {
-                        string outputTemplate = $"%(title)s_{timestamp}_audio_best.%(ext)s";
-                        args.Append($"-o \"{Path.Combine(options.SavePath, outputTemplate)}\" ");
-                        args.Append("--extract-audio --audio-format best ");
-                        args.Append("--embed-thumbnail --add-metadata ");
-                        break;
-                    }
-                case VideoFormat.AudioFLAC:
-                    {
-                        string outputTemplate = $"%(title)s_{timestamp}_audio_flac.%(ext)s";
-                        args.Append($"-o \"{Path.Combine(options.SavePath, outputTemplate)}\" ");
-                        args.Append("--extract-audio --audio-format flac ");
-                        args.Append("--embed-thumbnail --add-metadata ");
-                        break;
-                    }
-            }
-
-            // 영상 병합 시 컨테이너를 mp4로 고정 (재인코딩 없이 remux만 수행)
-            if (options.Format == VideoFormat.BestVideo
-                || options.Format == VideoFormat.Video1080p
-                || options.Format == VideoFormat.Video720p
-                || options.Format == VideoFormat.Video480p)
-            {
-                args.Append("--merge-output-format mp4 ");
-            }
-
-            if (options.SingleVideoOnly)
-                args.Append("--no-playlist ");
-
-            if (options.DownloadSubtitle)
-                args.Append($"--write-sub --sub-lang {options.SubtitleLang} --sub-format {options.SubtitleFormat} ");
-
-            if (options.SaveThumbnail)
-                args.Append("--write-thumbnail ");
-
-            if (options.UseStructuredFolder)
-            {
-                string structuredTemplate = $"%(uploader)s/%(playlist)s/%(title)s_{timestamp}_%(ext)s.%(ext)s";
-                args.Append($"-o \"{Path.Combine(options.SavePath, structuredTemplate)}\" ");
-            }
-
-            if (options.IsChannelMode)
-            {
-                args.Append($"--max-downloads {options.MaxDownloads} ");
-            }
-
-            args.Append("--windows-filenames ");
-            args.Append($"\"{options.Url}\"");
-
-            // 진행률 초기화
-            ProgressChanged?.Invoke(this, new DownloadProgressEventArgs
-            {
-                Percent = 0,
-                Speed = "-",
-                Eta = "-"
-            });
-
-            await Task.Run(() =>
+        /// <summary>줄 단위 읽기. ReadLineAsync 는 \r·\n·\r\n 모두에서 끊어 \r 진행 줄도 한 줄씩 넘긴다.
+        /// 한 줄 처리 예외는 기록하고 다음 줄을 읽는다 — 읽기가 멈추면 yt-dlp 가 가득 찬 파이프에 막힌다</summary>
+        private static async Task PumpAsync(StreamReader reader, Action<string> onLine, string correlationId)
+        {
+            string? line;
+            while ((line = await reader.ReadLineAsync().ConfigureAwait(false)) != null)
             {
                 try
                 {
-                    _isCancelled = false;
-
-                    ProcessStartInfo psi = new ProcessStartInfo
-                    {
-                        FileName = _ytdlpPath,
-                        Arguments = args.ToString(),
-                        RedirectStandardError = true,
-                        RedirectStandardOutput = true,
-                        UseShellExecute = false,
-                        CreateNoWindow = true,
-                        StandardOutputEncoding = Encoding.UTF8,
-                        StandardErrorEncoding = Encoding.UTF8
-                    };
-
-                    // 환경 변수 설정으로 UTF-8 출력 강제
-                    psi.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
-                    psi.EnvironmentVariables["PYTHONUTF8"] = "1";
-
-                    using (Process proc = new Process())
-                    {
-                        _currentProcess = proc;
-
-                        // 실행 중인 프로세스 리스트에 추가
-                        lock (_processLock)
-                        {
-                            _runningProcesses.Add(proc);
-                        }
-
-                        proc.StartInfo = psi;
-                        proc.OutputDataReceived += (s, e) =>
-                        {
-                            if (!string.IsNullOrEmpty(e.Data))
-                            {
-                                // UTF-8로 다시 디코딩 시도
-                                string decodedData = e.Data;
-                                try
-                                {
-                                    // CP949로 인코딩된 바이트를 UTF-8로 재해석
-                                    byte[] bytes = Encoding.GetEncoding("CP949").GetBytes(e.Data);
-                                    decodedData = Encoding.UTF8.GetString(bytes);
-                                }
-                                catch
-                                {
-                                    // 변환 실패시 원본 사용
-                                    decodedData = e.Data;
-                                }
-
-                                LogMessage?.Invoke(decodedData);
-
-                                var match = Regex.Match(decodedData, @"(\d+(?:\.\d+)?)%.*?of.*?at\s+([0-9.]+\w+/s).*?ETA\s+([\d:]+)");
-                                if (match.Success)
-                                {
-                                    double percent = double.Parse(match.Groups[1].Value);
-                                    string speed = match.Groups[2].Value;
-                                    string eta = match.Groups[3].Value;
-
-                                    ProgressChanged?.Invoke(this, new DownloadProgressEventArgs
-                                    {
-                                        Percent = percent,
-                                        Speed = speed,
-                                        Eta = eta
-                                    });
-                                }
-                            }
-                        };
-
-                        proc.ErrorDataReceived += (s, e) =>
-                        {
-                            if (!string.IsNullOrEmpty(e.Data))
-                            {
-                                // 에러 출력도 동일하게 처리
-                                string decodedData = e.Data;
-                                try
-                                {
-                                    byte[] bytes = Encoding.GetEncoding("CP949").GetBytes(e.Data);
-                                    decodedData = Encoding.UTF8.GetString(bytes);
-                                }
-                                catch
-                                {
-                                    decodedData = e.Data;
-                                }
-                                LogMessage?.Invoke(decodedData);
-                            }
-                        };
-
-                        proc.Start();
-                        proc.BeginOutputReadLine();
-                        proc.BeginErrorReadLine();
-                        proc.WaitForExit();
-
-                        // 프로세스가 종료되면 리스트에서 제거
-                        lock (_processLock)
-                        {
-                            _runningProcesses.Remove(proc);
-                        }
-                    }
-
-                    _currentProcess = null;
-
-                    if (!_isCancelled)
-                    {
-                        LogMessage?.Invoke("✅ 다운로드 완료");
-                        ProgressChanged?.Invoke(this, new DownloadProgressEventArgs
-                        {
-                            Percent = 100,
-                            Speed = "-",
-                            Eta = "완료 ✅"
-                        });
-
-                        DownloadCompleted?.Invoke(this, EventArgs.Empty);
-                    }
+                    onLine(line);
                 }
                 catch (Exception ex)
                 {
-                    _currentProcess = null;
-                    if (!_isCancelled)
-                    {
-                        LogMessage?.Invoke("❌ 오류: " + ex.Message);
-                    }
+                    // 작업 단위(한 줄) 경계: 해석·보고 결함으로 다운로드를 멈추지 않는다. 줄 원문은 경로가 들어 있어 남기지 않는다
+                    Trace.TraceError($"download_line_failed id={correlationId} error={ex}");
                 }
+            }
+        }
+
+        /// <summary>완료 파일 크기(F5). 경로가 잘못됐거나 접근할 수 없으면 null(크기 모름).
+        /// 경로는 yt-dlp 출력(원격 제목이 섞임)이라 장치 경로(\\?\·\\.\)·저장 폴더 밖이면 조회하지 않는다 — 다른 호스트 SMB 조회 방지.
+        /// UNC 는 저장 폴더 자체가 UNC 이고 그 아래일 때만 통과(사용자가 고른 호스트)</summary>
+        private static long? FileSize(string path, string savePath, string correlationId)
+        {
+            try
+            {
+                string root = Path.GetFullPath(savePath);
+                if (!Path.EndsInDirectorySeparator(root))
+                    root += Path.DirectorySeparatorChar;
+                // 상대 경로는 저장 폴더 기준으로 푼다. \\?\·\??\ 는 GetFullPath 가 .. 를 풀지 않아 접두 비교를 우회하므로 먼저 거부
+                string full = Path.GetFullPath(path, root);
+                string? rejected = full.StartsWith(@"\\?\", StringComparison.Ordinal) || full.StartsWith(@"\\.\", StringComparison.Ordinal) || full.StartsWith(@"\??\", StringComparison.Ordinal) ? "device_path"
+                    : !full.StartsWith(root, StringComparison.OrdinalIgnoreCase) ? "outside_save_path"
+                    : null;
+                if (rejected != null)
+                {
+                    Trace.TraceWarning($"download_file_size_rejected id={correlationId} reason={rejected}");
+                    return null;
+                }
+                var file = new FileInfo(full);
+                return file.Exists ? file.Length : null;
+            }
+            // PathTooLongException·FileNotFoundException(Exists 뒤 삭제)은 IOException 에 포함
+            catch (Exception ex) when (ex is IOException or ArgumentException or NotSupportedException or UnauthorizedAccessException)
+            {
+                Trace.TraceWarning($"download_file_size_failed id={correlationId} error={ex}");
+                return null;
+            }
+        }
+
+        /// <summary>프로세스 트리를 끝내고 최대 StopTimeout 기다린다(F3). 끝났으면 true</summary>
+        private static async Task<bool> StopAsync(Process proc, string correlationId)
+        {
+            try
+            {
+                proc.Kill(entireProcessTree: true);
+            }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or NotSupportedException or AggregateException)
+            {
+                // 이미 끝났으면 InvalidOperationException — 아래 대기가 바로 끝난다. 못 끝냈으면 대기 시간 초과로 판정
+                Trace.TraceWarning($"download_kill_failed id={correlationId} error={ex}");
+            }
+
+            using var timeout = new CancellationTokenSource(StopTimeout);
+            try
+            {
+                await proc.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+                return true;
+            }
+            catch (OperationCanceledException)
+            {
+                return false;
+            }
+        }
+
+        // ── 호환(임시) ──
+        // shortcut: 기존 호출 형태 유지 — MainWindow 생성자의 이벤트 구독, MainWindow.Scheduled.cs 의 await StartDownloadAsync. 6단계(ScheduledRun)에서 이 구역 삭제
+
+        /// <summary>호환: yt-dlp 원문 로그 줄</summary>
+        public event Action<string>? LogMessage;
+
+        /// <summary>호환: 로그 외 실행 이벤트(Progress·VideoDone)</summary>
+        public event EventHandler<DownloadEvent>? ProgressChanged;
+
+        /// <summary>호환: 실행이 끝나면 결과와 함께 1회(결과 무관)</summary>
+        public event EventHandler<DownloadResult>? DownloadCompleted;
+
+        /// <summary>호환: 취소 없이 RunAsync 1회. UI 스레드에서 부른다(Progress 가 이벤트를 그 스레드로 보낸다)</summary>
+        public async Task StartDownloadAsync(DownloadOptions options)
+        {
+            var events = new Progress<DownloadEvent>(ev =>
+            {
+                if (ev is DownloadEvent.Log { Entry.Text: string text })
+                    LogMessage?.Invoke(text);
+                else
+                    ProgressChanged?.Invoke(this, ev);
             });
+            DownloadResult result = await RunAsync(options, Guid.NewGuid().ToString("N")[..8], events, CancellationToken.None);
+            DownloadCompleted?.Invoke(this, result);
         }
     }
 }

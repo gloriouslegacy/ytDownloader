@@ -189,4 +189,81 @@
     <system:String x:Key="CheckBox_DontShowDefenderWarning">이 메시지 다시 보지 않기</system:String>
     <system:String x:Key="Button_Continue">계속</system:String>
     <system:String x:Key="Button_Cancel">취소</system:String>
+
+    <!--  코드 메시지 (MessageBox 제목·본문, 상태 문구)  -->
+    <system:String x:Key="Dialog_Error">오류</system:String>
+    <system:String x:Key="Dialog_Notice">알림</system:String>
+    <system:String x:Key="Dialog_Confirm">확인</system:String>
+    <system:String x:Key="Dialog_SelectionError">선택 오류</system:String>
+    <system:String x:Key="Dialog_InputError">입력 오류</system:String>
+    <system:String x:Key="Dialog_DeleteConfirm">삭제 확인</system:String>
+    <system:String x:Key="Dialog_DeleteAllConfirm">전체 삭제 확인</system:String>
+    <system:String x:Key="Dialog_RemoveAllSchedulesConfirm">예약 전체삭제 확인</system:String>
+    <system:String x:Key="Dialog_DeleteComplete">삭제 완료</system:String>
+    <system:String x:Key="Dialog_DeleteFailed">삭제 실패</system:String>
+    <system:String x:Key="Dialog_DeleteResult">삭제 결과</system:String>
+    <system:String x:Key="Dialog_UpdateCheck">업데이트 확인</system:String>
+    <system:String x:Key="Dialog_DownloadComplete">다운로드 완료</system:String>
+    <system:String x:Key="Dialog_About">정보</system:String>
+    <system:String x:Key="Dialog_LanguageChanged">언어 변경</system:String>
+    <system:String x:Key="Dialog_SaveLog">로그 저장</system:String>
+    <system:String x:Key="Dialog_RegisterComplete">등록 완료</system:String>
+    <system:String x:Key="Dialog_EditComplete">수정 완료</system:String>
+    <system:String x:Key="Dialog_RegisterFailed">등록 실패</system:String>
+    <system:String x:Key="Dialog_EditFailed">수정 실패</system:String>
+    <system:String x:Key="Dialog_EditAutoSchedule">자동 예약 편집</system:String>
+    <system:String x:Key="Label_PreRelease">Pre-release</system:String>
+    <system:String x:Key="Label_StableRelease">정식 릴리스</system:String>
+    <system:String x:Key="Message_UpdateAvailable">새 {0} {1} 버전이 있습니다. 업데이트 하시겠습니까?</system:String>
+    <system:String x:Key="Message_UpdateFailed">업데이트 실행 실패</system:String>
+    <system:String x:Key="Message_DownloadCompleted">다운로드가 완료되었습니다.</system:String>
+    <system:String x:Key="Message_ExePathNotFound">실행 파일 경로를 찾을 수 없습니다.</system:String>
+    <system:String x:Key="Message_RestartFailed">프로그램 재시작 실패: {0}</system:String>
+    <system:String x:Key="Message_LanguageChanged">언어가 '{0}'(으)로 변경되었습니다.</system:String>
+    <system:String x:Key="Message_LogSaved" xml:space="preserve">로그가 저장되었습니다:&#x0a;{0}</system:String>
+    <system:String x:Key="Message_LogSaveFailed" xml:space="preserve">로그 저장 실패:&#x0a;{0}</system:String>
+    <system:String x:Key="Message_SelectSchedulesToRemove">삭제할 예약 항목을 체크박스로 선택하세요.</system:String>
+    <system:String x:Key="Message_ConfirmRemoveSelectedSchedules">선택한 {0}개 항목을 삭제하시겠습니까?</system:String>
+    <system:String x:Key="Message_NoSchedulesToRemove">삭제할 예약 항목이 없습니다.</system:String>
+    <system:String x:Key="Message_ConfirmRemoveAllSchedules">모든 예약 항목({0}개)을 삭제하시겠습니까?</system:String>
+    <system:String x:Key="Message_SelectSchedulesToRun">실행할 예약 항목을 체크박스로 선택하세요.</system:String>
+    <system:String x:Key="Message_NoScheduledChannels">예약된 채널이 없습니다.</system:String>
+    <system:String x:Key="Message_CheckAutoSchedulesToDelete">삭제할 스케줄을 체크박스로 선택해주세요.</system:String>
+    <system:String x:Key="Message_ConfirmDeleteSelectedAutoSchedules">선택한 {0}개 자동 예약을 삭제하시겠습니까?</system:String>
+    <system:String x:Key="Message_DeleteResult">삭제 완료: {0}개, 실패: {1}개</system:String>
+    <system:String x:Key="Message_NoAutoSchedulesToDelete">삭제할 스케줄이 없습니다.</system:String>
+    <system:String x:Key="Message_ConfirmDeleteAllAutoSchedules">모든 자동 예약({0}개)을 삭제하시겠습니까?</system:String>
+    <system:String x:Key="Message_AutoSchedulesDeleted">{0}개의 자동 예약이 삭제되었습니다.</system:String>
+    <system:String x:Key="Message_AutoScheduleDeleteFailed" xml:space="preserve">자동 예약 삭제에 실패했습니다.&#x0a;관리자 권한이 필요할 수 있습니다.</system:String>
+    <system:String x:Key="Message_SelectScheduleToEdit">편집할 스케줄을 선택하세요.</system:String>
+    <system:String x:Key="Message_OpenTaskSchedulerFailed">작업 스케줄러를 열 수 없습니다: {0}</system:String>
+    <system:String x:Key="Message_SelectAllFields">모든 항목을 선택해주세요.</system:String>
+    <system:String x:Key="Message_EnterChannelUrl">채널 URL을 입력해주세요.</system:String>
+    <system:String x:Key="Message_SelectSavePath">저장 경로를 선택해주세요.</system:String>
+    <system:String x:Key="Message_InvalidMaxDownloads">최대 다운로드 개수를 올바르게 입력해주세요. (0은 무한)</system:String>
+    <system:String x:Key="Message_AutoScheduleRegistered" xml:space="preserve">자동 예약이 등록되었습니다.&#x0a;&#x0a;실행 주기: {0}&#x0a;실행 시간: {1}&#x0a;&#x0a;예약된 채널들이 지정한 시간에 자동으로 다운로드됩니다.</system:String>
+    <system:String x:Key="Message_AutoScheduleEdited" xml:space="preserve">자동 예약이 수정되었습니다.&#x0a;&#x0a;실행 주기: {0}&#x0a;실행 시간: {1}&#x0a;&#x0a;예약된 채널들이 지정한 시간에 자동으로 다운로드됩니다.</system:String>
+    <system:String x:Key="Message_AutoScheduleRegisterFailed" xml:space="preserve">자동 예약 등록에 실패했습니다.&#x0a;관리자 권한이 필요할 수 있습니다.</system:String>
+    <system:String x:Key="Message_AutoScheduleEditFailed" xml:space="preserve">자동 예약 수정에 실패했습니다.&#x0a;관리자 권한이 필요할 수 있습니다.</system:String>
+    <system:String x:Key="Message_SelectScheduleToDelete">삭제할 스케줄을 선택해주세요.</system:String>
+    <system:String x:Key="Message_ConfirmDeleteSelectedAutoSchedule">선택한 자동 예약을 삭제하시겠습니까?</system:String>
+    <system:String x:Key="Message_AutoScheduleDeleted">자동 예약이 삭제되었습니다.</system:String>
+    <system:String x:Key="Message_NoRegisteredSchedules">등록된 스케줄이 없습니다.</system:String>
+    <system:String x:Key="Message_OpenUrlFailed">URL을 열 수 없습니다: {0}</system:String>
+    <system:String x:Key="Message_SubtitleLangInvalid">자막 언어 값이 올바르지 않아 자막 없이 받습니다.</system:String>
+    <system:String x:Key="Message_DownloadUrlRejected">http:// 또는 https:// 로 시작하는 URL이 아니어서 받지 않습니다.</system:String>
+    <system:String x:Key="Message_UnknownFormat">알 수 없는 다운로드 형식이어서 받지 않습니다. 설정에서 형식을 다시 선택하세요.</system:String>
+    <system:String x:Key="Message_DownloadRunFailed">다운로드 중 예기치 않은 오류가 발생해 남은 항목을 중단했습니다.</system:String>
+    <system:String x:Key="Message_DownloadDone">✅ 다운로드 완료</system:String>
+    <system:String x:Key="Message_DownloadCompletedWithFailures">✅ 다운로드 완료 (실패 {0}개)</system:String>
+    <system:String x:Key="Message_DownloadNoNewVideos">✅ 다운로드 완료 · 새 영상 없음</system:String>
+    <system:String x:Key="Message_DownloadCancelled">⏹️ 모든 다운로드가 취소되었습니다.</system:String>
+    <system:String x:Key="Message_YtDlpMissing">❌ yt-dlp가 설치되지 않았습니다.</system:String>
+    <system:String x:Key="Message_FfmpegRequired">❌ 이 형식은 ffmpeg가 필요합니다.</system:String>
+    <system:String x:Key="Message_FolderNotWritable">❌ 저장 폴더에 쓸 수 없습니다. 폴더 경로와 권한을 확인하세요.</system:String>
+    <system:String x:Key="Message_DownloadStopFailed">❌ 다운로드를 중지하지 못했습니다. 남은 항목은 시작하지 않습니다.</system:String>
+    <system:String x:Key="Message_DownloadFailedWithError">❌ 다운로드 실패: {0}</system:String>
+    <system:String x:Key="Message_DownloadFailedExitCode">❌ 다운로드 실패 (종료 코드 {0})</system:String>
+    <system:String x:Key="Message_DownloadNotStarted">❌ 다운로드를 시작하지 못했습니다.</system:String>
+    <system:String x:Key="Status_EtaCompleted">완료 ✅</system:String>
 </ResourceDictionary>

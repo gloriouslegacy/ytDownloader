@@ -8,6 +8,9 @@
             <ResourceDictionary.MergedDictionaries>
                 <!--  기본 테마: 다크 모드  -->
                 <ResourceDictionary Source="Themes/DarkTheme.xaml" />
+                <!--  공용 컨트롤 스타일 (색은 테마 키 DynamicResource)  -->
+                <ResourceDictionary Source="Themes/Controls.Inputs.xaml" />
+                <ResourceDictionary Source="Themes/Controls.Lists.xaml" />
                 <!--  기본 언어: 한국어  -->
                 <ResourceDictionary Source="Resources/Korean.xaml" />
             </ResourceDictionary.MergedDictionaries>

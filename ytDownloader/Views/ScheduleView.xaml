@@ -1,0 +1,139 @@
+<UserControl
+    x:Class="ytDownloader.Views.ScheduleView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="10">
+            <!--  자동 예약 섹션  -->
+            <Border
+                Padding="15"
+                Background="{DynamicResource SecondaryBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="6">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!--  제목 및 설명  -->
+                    <StackPanel Grid.Row="0" Margin="0,0,0,15">
+                        <TextBlock
+                            Margin="0,0,0,10"
+                            FontSize="16"
+                            FontWeight="Bold"
+                            Foreground="{DynamicResource PrimaryTextBrush}"
+                            Text="{DynamicResource Label_AutoSchedule}" />
+                        <TextBlock
+                            Margin="0,0,0,0"
+                            Foreground="{DynamicResource SecondaryTextBrush}"
+                            Text="{DynamicResource Description_AutoSchedule}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <!--  등록된 스케줄 목록 제목  -->
+                    <TextBlock
+                        Grid.Row="1"
+                        Margin="0,0,0,10"
+                        FontWeight="Bold"
+                        Foreground="{DynamicResource PrimaryTextBrush}"
+                        Text="{DynamicResource Label_RegisteredScheduleList}" />
+
+                    <!--  스케줄 목록  -->
+                    <Border
+                        Grid.Row="2"
+                        Margin="0,0,0,10"
+                        Background="{DynamicResource PrimaryBackgroundBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6">
+                        <DataGrid
+                            Name="lstAutoScheduledTasks"
+                            MinHeight="300"
+                            Background="Transparent"
+                            MouseDoubleClick="lstAutoScheduledTasks_MouseDoubleClick"
+                            PreviewMouseLeftButtonDown="lstAutoScheduledTasks_PreviewMouseLeftButtonDown"
+                            SelectionMode="Extended"
+                            SelectionUnit="FullRow">
+                            <DataGrid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Click="btnEditAutoSchedule_Click" Header="{DynamicResource Button_EditSchedule}" />
+                                    <Separator />
+                                    <MenuItem Click="btnDeleteSelectedAutoSchedule_Click" Header="{DynamicResource Button_RemoveSelectedAutoSchedule}" />
+                                    <MenuItem Click="btnDeleteAllAutoSchedules_Click" Header="{DynamicResource Button_RemoveAllAutoSchedules}" />
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
+                            <DataGrid.Columns>
+                                <DataGridCheckBoxColumn
+                                    Width="50"
+                                    Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                    Header="{DynamicResource Header_Select}" />
+                                <DataGridTextColumn
+                                    Width="250"
+                                    Binding="{Binding TaskName}"
+                                    Header="{DynamicResource Header_TaskName}"
+                                    IsReadOnly="True" />
+                                <DataGridTextColumn
+                                    Width="100"
+                                    Binding="{Binding FrequencyDays}"
+                                    Header="{DynamicResource Header_Frequency}"
+                                    IsReadOnly="True" />
+                                <DataGridTextColumn
+                                    Width="100"
+                                    Binding="{Binding ExecutionTime}"
+                                    Header="{DynamicResource Header_ExecutionTime}"
+                                    IsReadOnly="True" />
+                                <DataGridTextColumn
+                                    Width="*"
+                                    Binding="{Binding NextRunTime, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}"
+                                    Header="{DynamicResource Header_NextRun}"
+                                    IsReadOnly="True" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+
+                    <!--  버튼  -->
+                    <StackPanel
+                        Grid.Row="3"
+                        HorizontalAlignment="Right"
+                        Orientation="Horizontal">
+                        <Button
+                            Width="120"
+                            Click="btnOpenTaskScheduler_Click"
+                            Content="{DynamicResource Button_OpenTaskScheduler}"
+                            ToolTip="{DynamicResource ToolTip_OpenTaskScheduler}" />
+                        <Button
+                            Width="100"
+                            Click="btnEditScheduleMain_Click"
+                            Content="{DynamicResource Button_EditSchedule_Main}"
+                            ToolTip="{DynamicResource ToolTip_EditSchedule_Main}" />
+                        <Button
+                            Width="170"
+                            Click="btnDeleteSelectedAutoSchedule_Click"
+                            Content="{DynamicResource Button_RemoveSelectedAutoSchedule}"
+                            ToolTip="{DynamicResource ToolTip_RemoveSelectedAutoSchedule}" />
+                        <Button
+                            Width="160"
+                            Click="btnDeleteAllAutoSchedules_Click"
+                            Content="{DynamicResource Button_RemoveAllAutoSchedules}"
+                            ToolTip="{DynamicResource ToolTip_RemoveAllAutoSchedules}" />
+                        <Button
+                            Width="100"
+                            Click="btnRefreshScheduleStatus_Click"
+                            Content="{DynamicResource Button_RefreshStatus}"
+                            ToolTip="{DynamicResource ToolTip_RefreshStatus}" />
+                        <Button
+                            Width="140"
+                            Click="btnAutoScheduleSettings_Click"
+                            Content="{DynamicResource Button_AutoScheduleSettings}"
+                            ToolTip="{DynamicResource ToolTip_AutoScheduleSettings}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

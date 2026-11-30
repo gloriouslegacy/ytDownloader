@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Windows;
+using ytDownloader.Localization;
 
 namespace ytDownloader
 {
@@ -30,7 +31,7 @@ namespace ytDownloader
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to open URL: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Loc.T("Message_OpenUrlFailed", ex.Message), Loc.T("Dialog_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

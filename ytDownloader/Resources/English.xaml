@@ -189,4 +189,81 @@
     <system:String x:Key="CheckBox_DontShowDefenderWarning">Don't show this message again</system:String>
     <system:String x:Key="Button_Continue">Continue</system:String>
     <system:String x:Key="Button_Cancel">Cancel</system:String>
+
+    <!--  Code Messages (MessageBox titles/bodies, status text)  -->
+    <system:String x:Key="Dialog_Error">Error</system:String>
+    <system:String x:Key="Dialog_Notice">Notice</system:String>
+    <system:String x:Key="Dialog_Confirm">Confirm</system:String>
+    <system:String x:Key="Dialog_SelectionError">Selection Error</system:String>
+    <system:String x:Key="Dialog_InputError">Input Error</system:String>
+    <system:String x:Key="Dialog_DeleteConfirm">Confirm Removal</system:String>
+    <system:String x:Key="Dialog_DeleteAllConfirm">Confirm Delete All</system:String>
+    <system:String x:Key="Dialog_RemoveAllSchedulesConfirm">Confirm Remove All Schedules</system:String>
+    <system:String x:Key="Dialog_DeleteComplete">Delete Complete</system:String>
+    <system:String x:Key="Dialog_DeleteFailed">Delete Failed</system:String>
+    <system:String x:Key="Dialog_DeleteResult">Delete Result</system:String>
+    <system:String x:Key="Dialog_UpdateCheck">Update Available</system:String>
+    <system:String x:Key="Dialog_DownloadComplete">Download Complete</system:String>
+    <system:String x:Key="Dialog_About">About</system:String>
+    <system:String x:Key="Dialog_LanguageChanged">Language Changed</system:String>
+    <system:String x:Key="Dialog_SaveLog">Save Log</system:String>
+    <system:String x:Key="Dialog_RegisterComplete">Registration Complete</system:String>
+    <system:String x:Key="Dialog_EditComplete">Edit Complete</system:String>
+    <system:String x:Key="Dialog_RegisterFailed">Registration Failed</system:String>
+    <system:String x:Key="Dialog_EditFailed">Edit Failed</system:String>
+    <system:String x:Key="Dialog_EditAutoSchedule">Edit Auto Schedule</system:String>
+    <system:String x:Key="Label_PreRelease">pre-release</system:String>
+    <system:String x:Key="Label_StableRelease">stable release</system:String>
+    <system:String x:Key="Message_UpdateAvailable">A new {0} version {1} is available. Do you want to update?</system:String>
+    <system:String x:Key="Message_UpdateFailed">Failed to run the update.</system:String>
+    <system:String x:Key="Message_DownloadCompleted">Download completed.</system:String>
+    <system:String x:Key="Message_ExePathNotFound">Cannot find the executable path.</system:String>
+    <system:String x:Key="Message_RestartFailed">Failed to restart the program: {0}</system:String>
+    <system:String x:Key="Message_LanguageChanged">Language changed to '{0}'.</system:String>
+    <system:String x:Key="Message_LogSaved" xml:space="preserve">Log saved:&#x0a;{0}</system:String>
+    <system:String x:Key="Message_LogSaveFailed" xml:space="preserve">Failed to save log:&#x0a;{0}</system:String>
+    <system:String x:Key="Message_SelectSchedulesToRemove">Please check items to remove.</system:String>
+    <system:String x:Key="Message_ConfirmRemoveSelectedSchedules">Do you want to remove {0} selected item(s)?</system:String>
+    <system:String x:Key="Message_NoSchedulesToRemove">No schedule items to remove.</system:String>
+    <system:String x:Key="Message_ConfirmRemoveAllSchedules">Do you want to remove all schedule items ({0})?</system:String>
+    <system:String x:Key="Message_SelectSchedulesToRun">Please check items to run.</system:String>
+    <system:String x:Key="Message_NoScheduledChannels">No scheduled channels.</system:String>
+    <system:String x:Key="Message_CheckAutoSchedulesToDelete">Please check schedules to delete.</system:String>
+    <system:String x:Key="Message_ConfirmDeleteSelectedAutoSchedules">Do you want to delete {0} selected auto schedule(s)?</system:String>
+    <system:String x:Key="Message_DeleteResult">Deleted: {0}, Failed: {1}</system:String>
+    <system:String x:Key="Message_NoAutoSchedulesToDelete">No schedules to delete.</system:String>
+    <system:String x:Key="Message_ConfirmDeleteAllAutoSchedules">Do you want to delete all auto schedules ({0})?</system:String>
+    <system:String x:Key="Message_AutoSchedulesDeleted">{0} auto schedule(s) have been deleted.</system:String>
+    <system:String x:Key="Message_AutoScheduleDeleteFailed" xml:space="preserve">Failed to delete auto schedules.&#x0a;Administrator privileges may be required.</system:String>
+    <system:String x:Key="Message_SelectScheduleToEdit">Please select a schedule to edit.</system:String>
+    <system:String x:Key="Message_OpenTaskSchedulerFailed">Cannot open Task Scheduler: {0}</system:String>
+    <system:String x:Key="Message_SelectAllFields">Please select all fields.</system:String>
+    <system:String x:Key="Message_EnterChannelUrl">Please enter a channel URL.</system:String>
+    <system:String x:Key="Message_SelectSavePath">Please select a save path.</system:String>
+    <system:String x:Key="Message_InvalidMaxDownloads">Please enter a valid max download count. (0 = unlimited)</system:String>
+    <system:String x:Key="Message_AutoScheduleRegistered" xml:space="preserve">Auto schedule has been registered.&#x0a;&#x0a;Frequency: {0}&#x0a;Execution time: {1}&#x0a;&#x0a;Scheduled channels will be downloaded automatically at the specified time.</system:String>
+    <system:String x:Key="Message_AutoScheduleEdited" xml:space="preserve">Auto schedule has been updated.&#x0a;&#x0a;Frequency: {0}&#x0a;Execution time: {1}&#x0a;&#x0a;Scheduled channels will be downloaded automatically at the specified time.</system:String>
+    <system:String x:Key="Message_AutoScheduleRegisterFailed" xml:space="preserve">Failed to register auto schedule.&#x0a;Administrator privileges may be required.</system:String>
+    <system:String x:Key="Message_AutoScheduleEditFailed" xml:space="preserve">Failed to update auto schedule.&#x0a;Administrator privileges may be required.</system:String>
+    <system:String x:Key="Message_SelectScheduleToDelete">Please select a schedule to delete.</system:String>
+    <system:String x:Key="Message_ConfirmDeleteSelectedAutoSchedule">Do you want to delete the selected auto schedule?</system:String>
+    <system:String x:Key="Message_AutoScheduleDeleted">Auto schedule has been deleted.</system:String>
+    <system:String x:Key="Message_NoRegisteredSchedules">No registered schedules.</system:String>
+    <system:String x:Key="Message_OpenUrlFailed">Failed to open URL: {0}</system:String>
+    <system:String x:Key="Message_SubtitleLangInvalid">Invalid subtitle language; downloading without subtitles.</system:String>
+    <system:String x:Key="Message_DownloadUrlRejected">Skipped: the URL must start with http:// or https://.</system:String>
+    <system:String x:Key="Message_UnknownFormat">Skipped: unknown download format. Please select the format again in settings.</system:String>
+    <system:String x:Key="Message_DownloadRunFailed">An unexpected error occurred during download; the remaining items were stopped.</system:String>
+    <system:String x:Key="Message_DownloadDone">✅ Download complete</system:String>
+    <system:String x:Key="Message_DownloadCompletedWithFailures">✅ Download complete ({0} failed)</system:String>
+    <system:String x:Key="Message_DownloadNoNewVideos">✅ Download complete · no new videos</system:String>
+    <system:String x:Key="Message_DownloadCancelled">⏹️ All downloads were cancelled.</system:String>
+    <system:String x:Key="Message_YtDlpMissing">❌ yt-dlp is not installed.</system:String>
+    <system:String x:Key="Message_FfmpegRequired">❌ This format requires ffmpeg.</system:String>
+    <system:String x:Key="Message_FolderNotWritable">❌ Cannot write to the save folder. Check the folder path and permissions.</system:String>
+    <system:String x:Key="Message_DownloadStopFailed">❌ Could not stop the download. The remaining items will not be started.</system:String>
+    <system:String x:Key="Message_DownloadFailedWithError">❌ Download failed: {0}</system:String>
+    <system:String x:Key="Message_DownloadFailedExitCode">❌ Download failed (exit code {0})</system:String>
+    <system:String x:Key="Message_DownloadNotStarted">❌ Could not start the download.</system:String>
+    <system:String x:Key="Status_EtaCompleted">Done ✅</system:String>
 </ResourceDictionary>
