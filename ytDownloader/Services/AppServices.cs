@@ -38,7 +38,7 @@ namespace ytDownloader.Services
             History.Load();
             ReportHistory(saved: true);
 
-            AppUpdates.LogMessage += writeLog;
+            AppUpdates.LogEntryWritten += Log.Write;
             Queue.LogWritten += (_, entry) => Log.Write(entry);
         }
 

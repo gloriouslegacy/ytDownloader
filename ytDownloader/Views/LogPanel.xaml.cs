@@ -84,7 +84,13 @@ namespace ytDownloader.Views
             }
         }
 
-        private async void btnSave_Click(object sender, RoutedEventArgs e)
+        private void btnSave_Click(object sender, RoutedEventArgs e) => Save();
+
+        /// <summary>
+        /// 로그를 파일로 저장(패널 버튼·메뉴·Ctrl+S 공용, F10). 파일 대화상자 → 결과는 패널 상태 문구, 실패 → "로그를 저장하지 못했습니다" + 로그 한 줄.
+        /// UI 경계(async void): 파일 쓰기 실패만 잡는다
+        /// </summary>
+        public async void Save()
         {
             var dialog = new SaveFileDialog
             {

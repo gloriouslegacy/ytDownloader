@@ -23,9 +23,6 @@ namespace ytDownloader
         {
             _defaults = DownloadOptions.FromAppSettings(_currentSettings, string.Empty, isChannelMode: true);
             optionsEditor.Load(_defaults);
-
-            // 예약 목록 로드
-            RefreshScheduledChannelsList();
         }
 
         /// <summary>

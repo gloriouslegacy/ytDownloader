@@ -39,12 +39,12 @@ namespace ytDownloader.Views
                         // 관련 스케줄러 설정 파일도 함께 삭제
                         _settingsService.DeleteSchedulerSettings(task.TaskName);
                         successCount++;
-                        AppendOutput($"✅ 자동 예약 삭제: {task.TaskName}");
+                        AppendOutput(Loc.T("Schedule_Deleted", task.TaskName));
                     }
                     else
                     {
                         failCount++;
-                        AppendOutput($"❌ 자동 예약 삭제 실패: {task.TaskName}");
+                        AppendOutput(Loc.T("Schedule_DeleteFailed", task.TaskName));
                     }
                 }
 
@@ -86,7 +86,7 @@ namespace ytDownloader.Views
 
                     MessageBox.Show(Loc.T("Message_AutoSchedulesDeleted", deletedCount), Loc.T("Dialog_DeleteComplete"), MessageBoxButton.OK, MessageBoxImage.Information);
                     UpdateSchedulerStatus();
-                    AppendOutput($"✅ 자동 예약 전체 삭제: {deletedCount}개 항목 삭제됨");
+                    AppendOutput(Loc.T("Schedule_AllDeleted", deletedCount));
                 }
                 else
                 {

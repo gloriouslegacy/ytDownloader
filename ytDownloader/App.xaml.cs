@@ -89,9 +89,6 @@ namespace ytDownloader
             base.OnExit(e);
         }
 
-        /// <summary>테마 사전을 바꾼 뒤 발생. 창별 후처리(창 배경 등)는 각 창이 구독한다</summary>
-        public static event EventHandler? ThemeApplied;
-
         // 설정 값(System/Light/Dark)과 실제 적용한 사전(Light/Dark). 시스템 테마 추종에 쓴다
         private string _themeSetting = "Dark";
         private string _appliedTheme = "Dark";
@@ -113,7 +110,6 @@ namespace ytDownloader
             // 테마는 맨 앞에 삽입하여 우선순위 보장
             Resources.MergedDictionaries.Insert(0, new ResourceDictionary { Source = new Uri($"Themes/{resolved}Theme.xaml", UriKind.Relative) });
             _appliedTheme = resolved;
-            ThemeApplied?.Invoke(this, EventArgs.Empty);
         }
 
         /// <summary>AppsUseLightTheme 값 → "Light"/"Dark". DWORD 가 아니거나 없으면 null(감지 실패)</summary>

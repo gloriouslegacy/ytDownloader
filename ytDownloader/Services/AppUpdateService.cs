@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Reflection;
+using ytDownloader.Models;
 
 namespace ytDownloader.Services
 {
@@ -30,9 +31,11 @@ namespace ytDownloader.Services
         private static readonly TimeSpan CheckTimeout = TimeSpan.FromSeconds(10);
 
         /// <summary>
-        /// 로그 메시지 출력 이벤트
+        /// 사용자 로그 항목(리소스 키 + 인자, design D8). 진단 내용은 Trace 로만 남긴다
         /// </summary>
-        public event Action<string>? LogMessage;
+        public event Action<LogEntry>? LogEntryWritten;
+
+        private void Log(string key, params object?[] args) => LogEntryWritten?.Invoke(new LogEntry(key, args, null));
 
         /// <summary>
         /// 업데이트 확인(설치하지 않음, F7). 확인 실패면 null
@@ -47,7 +50,8 @@ namespace ytDownloader.Services
                 var response = await httpClient.GetAsync("https://api.github.com/repos/gloriouslegacy/ytDownloader/releases");
                 if (!response.IsSuccessStatusCode)
                 {
-                    LogMessage?.Invoke($"❌ 업데이트 확인 실패: {response.StatusCode}");
+                    Trace.TraceWarning($"app_update_check_failed status={response.StatusCode}");
+                    Log("AppUpdate_CheckFailed", response.StatusCode);
                     return null;
                 }
 
@@ -56,7 +60,7 @@ namespace ytDownloader.Services
 
                 if (releases == null || releases.Count == 0)
                 {
-                    LogMessage?.Invoke("ℹ️ 첫 버전입니다. 아직 등록된 릴리스가 없습니다.");
+                    Log("AppUpdate_NoReleases");
                     return null;
                 }
 
@@ -88,8 +92,7 @@ namespace ytDownloader.Services
                 if (!Version.TryParse(latestTagClean, out latestV))
                     latestV = new Version(0, 0, 0);
 
-                LogMessage?.Invoke($"[INFO] 현재 버전: {currentV}");
-                LogMessage?.Invoke($"[INFO] 최신 버전: {latestV}");
+                Trace.TraceInformation($"app_update_check current={currentV} latest={latestV}");
 
                 if (currentV < latestV)
                 {
@@ -111,9 +114,7 @@ namespace ytDownloader.Services
                         string assetUrl = updateAsset["browser_download_url"]?.ToString() ?? "";
                         string assetName = updateAsset["name"]?.ToString() ?? "";
 
-                        LogMessage?.Invoke($"[INFO] 설치형 여부: {isInstalledVersion}");
-                        LogMessage?.Invoke($"[INFO] 선택된 에셋: {assetName}");
-                        LogMessage?.Invoke($"[INFO] 다운로드 URL: {assetUrl}");
+                        Trace.TraceInformation($"app_update_asset installed={isInstalledVersion} asset={assetName} url={assetUrl}");
 
                         return new UpdateCheckResult
                         {
@@ -128,24 +129,22 @@ namespace ytDownloader.Services
                     }
                     else
                     {
-                        LogMessage?.Invoke($"❌ 업데이트 파일을 찾을 수 없습니다: {targetAssetName}");
-                        LogMessage?.Invoke("[INFO] 사용 가능한 에셋들:");
-                        foreach (var asset in latest["assets"] ?? new JArray())
-                        {
-                            LogMessage?.Invoke($"[INFO]   - {asset["name"]}");
-                        }
+                        var available = (latest["assets"] ?? new JArray()).Select(a => a["name"]?.ToString());
+                        Trace.TraceWarning($"app_update_asset_missing target={targetAssetName} available={string.Join(",", available)}");
+                        Log("AppUpdate_AssetNotFound", targetAssetName);
                         return null;
                     }
                 }
                 else
                 {
-                    LogMessage?.Invoke("✅ 최신 버전을 사용 중입니다.");
+                    Log("AppUpdate_UpToDate");
                     return new UpdateCheckResult { UpdateAvailable = false };
                 }
             }
             catch (Exception ex)
             {
-                LogMessage?.Invoke($"❌ 업데이트 확인 실패: {ex.Message}");
+                Trace.TraceWarning($"app_update_check_failed error={ex}");
+                Log("AppUpdate_CheckFailed", ex.Message);
                 return null;
             }
         }
@@ -163,14 +162,15 @@ namespace ytDownloader.Services
             {
                 using var httpClient = new HttpClient();
 
-                LogMessage?.Invoke("[INFO] 업데이트 파일 다운로드 시작");
+                Log("AppUpdate_DownloadStarted");
                 using (var response = await httpClient.GetAsync(updateInfo.DownloadUrl, HttpCompletionOption.ResponseHeadersRead))
                 {
                     response.EnsureSuccessStatusCode();
                     await using var fs = new FileStream(downloadPath, FileMode.Create, FileAccess.Write, FileShare.None);
                     await response.Content.CopyToAsync(fs);
                 }
-                LogMessage?.Invoke($"[INFO] 다운로드 완료: {downloadPath}");
+                Trace.TraceInformation($"app_update_downloaded path={downloadPath}");
+                Log("AppUpdate_DownloadCompleted");
 
                 if (updateInfo.IsInstalledVersion)
                 {
@@ -185,7 +185,8 @@ namespace ytDownloader.Services
             }
             catch (Exception ex)
             {
-                LogMessage?.Invoke("[ERROR] 다운로드 실패: " + ex);
+                Trace.TraceError($"app_update_download_failed error={ex}");
+                Log("AppUpdate_DownloadFailed", ex.Message);
                 return false;
             }
         }
@@ -197,7 +198,7 @@ namespace ytDownloader.Services
         {
             try
             {
-                LogMessage?.Invoke("[INFO] 설치 프로그램 실행 중...");
+                Log("AppUpdate_InstallerStarting");
 
                 var psi = new ProcessStartInfo
                 {
@@ -207,14 +208,15 @@ namespace ytDownloader.Services
                 };
 
                 Process.Start(psi);
-                LogMessage?.Invoke("[INFO] 설치 프로그램이 실행되었습니다. 현재 앱을 종료합니다.");
+                Log("AppUpdate_InstallerStarted");
 
                 await Task.Delay(1000);
                 return true;
             }
             catch (Exception ex)
             {
-                LogMessage?.Invoke($"[ERROR] 설치 실행 실패: {ex}");
+                Trace.TraceError($"app_update_installer_failed error={ex}");
+                Log("AppUpdate_InstallerFailed", ex.Message);
                 return false;
             }
         }
@@ -235,17 +237,12 @@ namespace ytDownloader.Services
             string installDir = Path.GetDirectoryName(targetExe) ?? baseDir;
             installDir = Path.GetFullPath(installDir).TrimEnd('\\', '/').Trim('"');
 
-            LogMessage?.Invoke("[INFO] Updater 실행 준비");
-            LogMessage?.Invoke($"[INFO] baseDir     = '{baseDir}'");
-            LogMessage?.Invoke($"[INFO] updaterPath = '{updaterPath}'");
-            LogMessage?.Invoke($"[INFO] installDir  = '{installDir}'");
-            LogMessage?.Invoke($"[INFO] targetExe   = '{targetExe}'");
+            Trace.TraceInformation($"app_update_updater_prepare base_dir='{baseDir}' updater='{updaterPath}' install_dir='{installDir}' target='{targetExe}'");
 
             if (!File.Exists(updaterPath))
             {
-                LogMessage?.Invoke("[ERROR] Updater.exe를 찾을 수 없습니다.");
-                LogMessage?.Invoke($"[ERROR] 시도 경로 1: {Path.Combine(baseDir, "updater", "Updater.exe")}");
-                LogMessage?.Invoke($"[ERROR] 시도 경로 2: {Path.Combine(baseDir, "Updater.exe")}");
+                Trace.TraceError($"app_update_updater_missing tried1='{Path.Combine(baseDir, "updater", "Updater.exe")}' tried2='{Path.Combine(baseDir, "Updater.exe")}'");
+                Log("AppUpdate_UpdaterNotFound");
                 return false;
             }
 
@@ -264,21 +261,23 @@ namespace ytDownloader.Services
                     WorkingDirectory = workingDir
                 };
 
-                LogMessage?.Invoke($"[INFO] Updater 실행: {psi.FileName} {psi.Arguments}");
+                Trace.TraceInformation($"app_update_updater_start file='{psi.FileName}' args={psi.Arguments}");
                 var process = Process.Start(psi);
                 if (process == null)
                 {
-                    LogMessage?.Invoke("[ERROR] Updater 프로세스 시작 실패");
+                    Trace.TraceError("app_update_updater_start_failed reason=process_null");
+                    Log("AppUpdate_UpdaterStartFailed");
                     return false;
                 }
 
-                LogMessage?.Invoke("[INFO] Updater가 실행되었습니다. 현재 앱을 종료합니다.");
+                Log("AppUpdate_UpdaterStarted");
                 await Task.Delay(1000);
                 return true;
             }
             catch (Exception ex)
             {
-                LogMessage?.Invoke("[ERROR] Updater 실행 실패: " + ex);
+                Trace.TraceError($"app_update_updater_failed error={ex}");
+                Log("AppUpdate_UpdaterFailed", ex.Message);
                 return false;
             }
         }

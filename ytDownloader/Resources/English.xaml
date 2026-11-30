@@ -7,45 +7,21 @@
     <system:String x:Key="Menu_File">File(_F)</system:String>
     <system:String x:Key="Menu_Exit">Exit(_X)</system:String>
     <system:String x:Key="Menu_Settings">Settings(_S)</system:String>
-    <system:String x:Key="Menu_ThemeSwitch">Toggle Theme</system:String>
-    <system:String x:Key="Menu_LanguageSwitch">Toggle Language (한국어/English)</system:String>
     <system:String x:Key="Menu_SaveLog">Save Log</system:String>
     <system:String x:Key="Menu_Help">Help(_H)</system:String>
-    <system:String x:Key="Menu_GitHubRelease">gloriouslegacy</system:String>
-    <system:String x:Key="Menu_YtDlpRelease">yt-dlp</system:String>
-    <system:String x:Key="Menu_BtbNRelease">Btbn</system:String>
     <system:String x:Key="Menu_About">About(_A)</system:String>
 
     <!--  Tabs  -->
-    <system:String x:Key="Tab_BasicSettings">Basic Settings</system:String>
-    <system:String x:Key="Tab_AdvancedSettings">Advanced Settings</system:String>
     <system:String x:Key="Tab_Schedule">Schedule</system:String>
-    <system:String x:Key="Tab_ManualSchedule">Manual Schedule</system:String>
-    <system:String x:Key="Tab_AutoSchedule">Auto Schedule</system:String>
 
     <!--  URL Input  -->
-    <system:String x:Key="Label_UrlInput">URL Input</system:String>
     <system:String x:Key="Button_Paste">Paste</system:String>
-    <system:String x:Key="Button_Clear">Clear</system:String>
-    <system:String x:Key="Button_Download">Download URLs</system:String>
-    <system:String x:Key="ToolTip_Paste">Paste URL from clipboard (Ctrl+V)</system:String>
-    <system:String x:Key="ToolTip_Clear">Remove all entered URLs</system:String>
-    <system:String x:Key="ToolTip_Download">Download entered URL list individually</system:String>
-
-    <!--  Channel/Playlist  -->
-    <system:String x:Key="Label_ChannelPlaylist">Channel / Playlist URL Input</system:String>
-    <system:String x:Key="Button_ChannelDownload">Download Channel / Playlist</system:String>
-    <system:String x:Key="ToolTip_ChannelPaste">Paste channel/playlist URL from clipboard</system:String>
-    <system:String x:Key="ToolTip_ChannelClear">Remove all entered channel/playlist URLs</system:String>
-    <system:String x:Key="ToolTip_ChannelDownload">Download all videos from channel or playlist (Max count: see advanced settings)</system:String>
 
     <!--  Save Path  -->
     <system:String x:Key="Label_SavePath">Save Path</system:String>
     <system:String x:Key="Button_Browse">Browse</system:String>
-    <system:String x:Key="Button_Open">Open</system:String>
     <system:String x:Key="ToolTip_SavePath">Path where downloaded files will be saved</system:String>
     <system:String x:Key="ToolTip_Browse">Change save path</system:String>
-    <system:String x:Key="ToolTip_Open">Open save folder in Explorer</system:String>
 
     <!--  Format  -->
     <system:String x:Key="Label_Format">Format Selection</system:String>
@@ -79,74 +55,33 @@
     <system:String x:Key="Label_MaxDownloads">Max Download Count (0 = unlimited)</system:String>
     <system:String x:Key="ToolTip_MaxDownloads">Maximum download count for channel/playlist (0 = unlimited)</system:String>
 
-    <!--  Download Control  -->
-    <system:String x:Key="Button_Pause">Pause</system:String>
-    <system:String x:Key="Button_Resume">Resume</system:String>
-    <system:String x:Key="Button_Stop">Stop</system:String>
-    <system:String x:Key="ToolTip_Pause">Pause current download</system:String>
-    <system:String x:Key="ToolTip_Resume">Resume paused download</system:String>
-    <system:String x:Key="ToolTip_Stop">Stop current download</system:String>
-
     <!--  Scheduled Download  -->
-    <system:String x:Key="Label_ManualSchedule">Manual Scheduled Download</system:String>
     <system:String x:Key="Label_AutoSchedule">Automatic Schedule Settings</system:String>
     <system:String x:Key="Description_AutoSchedule">Automatically download scheduled channels at specified times using Windows Task Scheduler.</system:String>
-    <system:String x:Key="Label_ScheduleStatus">Current Status</system:String>
-    <system:String x:Key="Button_AddSchedule">Add Schedule</system:String>
     <system:String x:Key="Button_RefreshStatus">Refresh Status</system:String>
-    <system:String x:Key="Button_RemoveSchedule">Remove Schedule</system:String>
-    <system:String x:Key="Button_RemoveAllSchedules">Remove All Schedules</system:String>
     <system:String x:Key="Button_AutoScheduleSettings">Auto Schedule Settings</system:String>
-    <system:String x:Key="Button_RunScheduledDownloads">Run All Schedules</system:String>
-    <system:String x:Key="ToolTip_ScheduleChannelUrl">Enter channel or playlist URL</system:String>
-    <system:String x:Key="ToolTip_ScheduleChannelName">Channel name (optional)</system:String>
-    <system:String x:Key="ToolTip_AddSchedule">Add channel URL to schedule list</system:String>
-    <system:String x:Key="ToolTip_RemoveSchedule">Remove selected schedule item</system:String>
-    <system:String x:Key="ToolTip_RemoveAllSchedules">Remove all schedule items</system:String>
     <system:String x:Key="ToolTip_AutoScheduleSettings">Configure automatic execution time and frequency</system:String>
     <system:String x:Key="ToolTip_RefreshStatus">Refresh automatic schedule status</system:String>
-    <system:String x:Key="ToolTip_RunScheduledDownloads">Start downloading all scheduled channels/playlists</system:String>
     <system:String x:Key="CheckBox_EnableNotification">Download Complete Notification</system:String>
     <system:String x:Key="ToolTip_EnableNotification">Show notification when download completes</system:String>
 
     <!--  Schedule DataGrid Headers and Labels  -->
-    <system:String x:Key="Label_UrlInput_Schedule">URL Input:</system:String>
-    <system:String x:Key="Button_Paste_Schedule">Paste</system:String>
-    <system:String x:Key="ToolTip_Paste_Schedule">Paste URL from clipboard</system:String>
-    <system:String x:Key="Button_Clear_Schedule">Clear</system:String>
-    <system:String x:Key="ToolTip_Clear_Schedule">Clear entered URL</system:String>
-    <system:String x:Key="Label_ChannelName">Channel Name:</system:String>
     <system:String x:Key="Header_Select">Select</system:String>
-    <system:String x:Key="Header_ChannelName">Channel Name</system:String>
-    <system:String x:Key="Header_Url">URL</system:String>
-    <system:String x:Key="Header_AddedDate">Added Date</system:String>
-    <system:String x:Key="Button_RemoveSelectedSchedule">Remove Selected Schedules</system:String>
-    <system:String x:Key="ToolTip_RemoveSelectedSchedule">Delete selected manual schedule items</system:String>
-    <system:String x:Key="Button_RunSelectedSchedule">Run Selected Schedules</system:String>
-    <system:String x:Key="ToolTip_RunSelectedSchedule">Execute only selected scheduled channels immediately</system:String>
     <system:String x:Key="Label_RegisteredScheduleList">Registered Schedule List</system:String>
     <system:String x:Key="Header_TaskName">Task Name</system:String>
     <system:String x:Key="Header_Frequency">Frequency</system:String>
     <system:String x:Key="Header_ExecutionTime">Execution Time</system:String>
     <system:String x:Key="Header_NextRun">Next Run</system:String>
     <system:String x:Key="Button_EditSchedule">Edit Schedule</system:String>
-    <system:String x:Key="ToolTip_EditSchedule">Edit selected auto schedule</system:String>
     <system:String x:Key="Button_RemoveSelectedAutoSchedule">Remove Selected Auto Schedules</system:String>
     <system:String x:Key="ToolTip_RemoveSelectedAutoSchedule">Delete selected auto schedule items</system:String>
     <system:String x:Key="Button_RemoveAllAutoSchedules">Remove All Auto Schedules</system:String>
     <system:String x:Key="ToolTip_RemoveAllAutoSchedules">Delete all auto schedule items</system:String>
-    <system:String x:Key="Button_SelectAll">Select All</system:String>
-    <system:String x:Key="ToolTip_SelectAll">Select/deselect all schedule items</system:String>
     <system:String x:Key="Button_OpenTaskScheduler">Task Scheduler</system:String>
     <system:String x:Key="ToolTip_OpenTaskScheduler">Open Windows Task Scheduler</system:String>
     <system:String x:Key="Button_EditSchedule_Main">Edit Schedule</system:String>
     <system:String x:Key="ToolTip_EditSchedule_Main">Edit the selected schedule</system:String>
     <system:String x:Key="Message_EditScheduleMultipleSelected">Only one schedule must be selected for schedule editing</system:String>
-
-    <!--  Progress  -->
-    <system:String x:Key="Label_Speed">Speed:</system:String>
-    <system:String x:Key="Label_ETA">ETA:</system:String>
-    <system:String x:Key="Label_Loading">Loading...</system:String>
 
     <!--  Schedule Settings Dialog  -->
     <system:String x:Key="Dialog_AutoScheduleSettings">Auto Schedule Settings</system:String>
@@ -194,40 +129,19 @@
     <system:String x:Key="Dialog_Error">Error</system:String>
     <system:String x:Key="Dialog_Notice">Notice</system:String>
     <system:String x:Key="Dialog_Confirm">Confirm</system:String>
-    <system:String x:Key="Dialog_SelectionError">Selection Error</system:String>
     <system:String x:Key="Dialog_InputError">Input Error</system:String>
-    <system:String x:Key="Dialog_DeleteConfirm">Confirm Removal</system:String>
     <system:String x:Key="Dialog_DeleteAllConfirm">Confirm Delete All</system:String>
-    <system:String x:Key="Dialog_RemoveAllSchedulesConfirm">Confirm Remove All Schedules</system:String>
     <system:String x:Key="Dialog_DeleteComplete">Delete Complete</system:String>
     <system:String x:Key="Dialog_DeleteFailed">Delete Failed</system:String>
     <system:String x:Key="Dialog_DeleteResult">Delete Result</system:String>
-    <system:String x:Key="Dialog_UpdateCheck">Update Available</system:String>
-    <system:String x:Key="Dialog_DownloadComplete">Download Complete</system:String>
-    <system:String x:Key="Dialog_About">About</system:String>
-    <system:String x:Key="Dialog_LanguageChanged">Language Changed</system:String>
-    <system:String x:Key="Dialog_SaveLog">Save Log</system:String>
     <system:String x:Key="Dialog_RegisterComplete">Registration Complete</system:String>
     <system:String x:Key="Dialog_EditComplete">Edit Complete</system:String>
     <system:String x:Key="Dialog_RegisterFailed">Registration Failed</system:String>
     <system:String x:Key="Dialog_EditFailed">Edit Failed</system:String>
     <system:String x:Key="Dialog_EditAutoSchedule">Edit Auto Schedule</system:String>
-    <system:String x:Key="Label_PreRelease">pre-release</system:String>
-    <system:String x:Key="Label_StableRelease">stable release</system:String>
-    <system:String x:Key="Message_UpdateAvailable">A new {0} version {1} is available. Do you want to update?</system:String>
     <system:String x:Key="Message_UpdateFailed">Failed to run the update.</system:String>
-    <system:String x:Key="Message_DownloadCompleted">Download completed.</system:String>
     <system:String x:Key="Message_ExePathNotFound">Cannot find the executable path.</system:String>
     <system:String x:Key="Message_RestartFailed">Failed to restart the program: {0}</system:String>
-    <system:String x:Key="Message_LanguageChanged">Language changed to '{0}'.</system:String>
-    <system:String x:Key="Message_LogSaved" xml:space="preserve">Log saved:&#x0a;{0}</system:String>
-    <system:String x:Key="Message_LogSaveFailed" xml:space="preserve">Failed to save log:&#x0a;{0}</system:String>
-    <system:String x:Key="Message_SelectSchedulesToRemove">Please check items to remove.</system:String>
-    <system:String x:Key="Message_ConfirmRemoveSelectedSchedules">Do you want to remove {0} selected item(s)?</system:String>
-    <system:String x:Key="Message_NoSchedulesToRemove">No schedule items to remove.</system:String>
-    <system:String x:Key="Message_ConfirmRemoveAllSchedules">Do you want to remove all schedule items ({0})?</system:String>
-    <system:String x:Key="Message_SelectSchedulesToRun">Please check items to run.</system:String>
-    <system:String x:Key="Message_NoScheduledChannels">No scheduled channels.</system:String>
     <system:String x:Key="Message_CheckAutoSchedulesToDelete">Please check schedules to delete.</system:String>
     <system:String x:Key="Message_ConfirmDeleteSelectedAutoSchedules">Do you want to delete {0} selected auto schedule(s)?</system:String>
     <system:String x:Key="Message_DeleteResult">Deleted: {0}, Failed: {1}</system:String>
@@ -253,7 +167,6 @@
     <system:String x:Key="Message_SubtitleLangInvalid">Invalid subtitle language; downloading without subtitles.</system:String>
     <system:String x:Key="Message_DownloadUrlRejected">Skipped: not an http(s) URL, too long, or contains user info or control characters.</system:String>
     <system:String x:Key="Message_UnknownFormat">Skipped: unknown download format. Please select the format again in settings.</system:String>
-    <system:String x:Key="Message_DownloadRunFailed">An unexpected error occurred during download; the remaining items were stopped.</system:String>
     <system:String x:Key="Message_DownloadDone">✅ Download complete</system:String>
     <system:String x:Key="Message_DownloadCompletedWithFailures">✅ Download complete ({0} failed)</system:String>
     <system:String x:Key="Message_DownloadNoNewVideos">✅ Download complete · no new videos</system:String>
@@ -265,7 +178,6 @@
     <system:String x:Key="Message_DownloadFailedWithError">❌ Download failed: {0}</system:String>
     <system:String x:Key="Message_DownloadFailedExitCode">❌ Download failed (exit code {0})</system:String>
     <system:String x:Key="Message_DownloadNotStarted">❌ Could not start the download.</system:String>
-    <system:String x:Key="Status_EtaCompleted">Done ✅</system:String>
 
     <!--  Main tabs (stage 4)  -->
     <system:String x:Key="Tab_Queue">Queue</system:String>
@@ -401,9 +313,7 @@
     <system:String x:Key="Settings_SaveFailed">Could not save settings. Your changes apply to this session only.</system:String>
     <system:String x:Key="Settings_DefaultsHint">These are the initial values of Options in the main window. Changes made there apply only to the items being added.</system:String>
     <system:String x:Key="Settings_About_Version">Version {0}</system:String>
-    <system:String x:Key="Settings_About_NewVersion">New version {0} available</system:String>
     <system:String x:Key="Settings_About_ReleaseNotes">Release Notes</system:String>
-    <system:String x:Key="Settings_About_Licenses">Licenses</system:String>
     <system:String x:Key="Settings_About_Credits">Uses yt-dlp and ffmpeg. .NET 8 WPF · Windows</system:String>
 
     <!--  Tools tab (F7)  -->
@@ -437,5 +347,33 @@
     <!--  Exit confirmation (F8): Cancel=Button_Cancel  -->
     <system:String x:Key="Exit_ConfirmTitle">Download in progress</system:String>
     <system:String x:Key="Exit_ConfirmBody">Exiting now stops the current download and clears the queue. The queue is not restored on next launch.</system:String>
-    <system:String x:Key="Exit_Ok">Exit</system:String>
+
+    <!--  App update log (AppUpdateService → LogEntry)  -->
+    <system:String x:Key="AppUpdate_CheckFailed">❌ Update check failed: {0}</system:String>
+    <system:String x:Key="AppUpdate_NoReleases">ℹ️ This is the first version. No releases have been published yet.</system:String>
+    <system:String x:Key="AppUpdate_AssetNotFound">❌ Update file not found: {0}</system:String>
+    <system:String x:Key="AppUpdate_UpToDate">✅ You are using the latest version.</system:String>
+    <system:String x:Key="AppUpdate_DownloadStarted">[INFO] Downloading the update file</system:String>
+    <system:String x:Key="AppUpdate_DownloadCompleted">[INFO] Update file downloaded</system:String>
+    <system:String x:Key="AppUpdate_DownloadFailed">[ERROR] Download failed: {0}</system:String>
+    <system:String x:Key="AppUpdate_InstallerStarting">[INFO] Starting the installer...</system:String>
+    <system:String x:Key="AppUpdate_InstallerStarted">[INFO] The installer has started. Closing the app.</system:String>
+    <system:String x:Key="AppUpdate_InstallerFailed">[ERROR] Failed to start the installer: {0}</system:String>
+    <system:String x:Key="AppUpdate_UpdaterNotFound">[ERROR] Updater.exe was not found.</system:String>
+    <system:String x:Key="AppUpdate_UpdaterStartFailed">[ERROR] Failed to start the updater process</system:String>
+    <system:String x:Key="AppUpdate_UpdaterFailed">[ERROR] Failed to run the updater: {0}</system:String>
+    <system:String x:Key="AppUpdate_UpdaterStarted">[INFO] The updater has started. Closing the app.</system:String>
+
+    <!--  Schedule frequency display (ScheduleTaskInfo.Frequency → Schedule tab grid)  -->
+    <system:String x:Key="Schedule_FreqDaily">Daily</system:String>
+    <system:String x:Key="Schedule_FreqWeekly">Weekly</system:String>
+    <system:String x:Key="Schedule_FreqEvery2Weeks">Every 2 weeks</system:String>
+    <system:String x:Key="Schedule_FreqEvery3Weeks">Every 3 weeks</system:String>
+    <system:String x:Key="Schedule_FreqMonthly">Monthly</system:String>
+    <system:String x:Key="Schedule_FreqEveryNDays">Every {0} days</system:String>
+
+    <!--  Schedule delete log (ScheduleActions)  -->
+    <system:String x:Key="Schedule_Deleted">✅ Auto schedule deleted: {0}</system:String>
+    <system:String x:Key="Schedule_DeleteFailed">❌ Failed to delete auto schedule: {0}</system:String>
+    <system:String x:Key="Schedule_AllDeleted">✅ All auto schedules deleted: {0} item(s)</system:String>
 </ResourceDictionary>

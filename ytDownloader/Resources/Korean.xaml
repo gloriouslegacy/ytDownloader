@@ -7,45 +7,21 @@
     <system:String x:Key="Menu_File">파일(_F)</system:String>
     <system:String x:Key="Menu_Exit">종료(_X)</system:String>
     <system:String x:Key="Menu_Settings">설정(_S)</system:String>
-    <system:String x:Key="Menu_ThemeSwitch">테마 전환</system:String>
-    <system:String x:Key="Menu_LanguageSwitch">언어 전환 (한국어/English)</system:String>
     <system:String x:Key="Menu_SaveLog">로그 저장</system:String>
     <system:String x:Key="Menu_Help">도움말(_H)</system:String>
-    <system:String x:Key="Menu_GitHubRelease">gloriouslegacy</system:String>
-    <system:String x:Key="Menu_YtDlpRelease">yt-dlp</system:String>
-    <system:String x:Key="Menu_BtbNRelease">Btbn</system:String>
     <system:String x:Key="Menu_About">정보(_A)</system:String>
 
     <!--  탭  -->
-    <system:String x:Key="Tab_BasicSettings">기본 설정</system:String>
-    <system:String x:Key="Tab_AdvancedSettings">고급 설정</system:String>
     <system:String x:Key="Tab_Schedule">예약</system:String>
-    <system:String x:Key="Tab_ManualSchedule">수동 예약</system:String>
-    <system:String x:Key="Tab_AutoSchedule">자동 예약</system:String>
 
     <!--  URL 입력  -->
-    <system:String x:Key="Label_UrlInput">URL 입력</system:String>
     <system:String x:Key="Button_Paste">붙여넣기</system:String>
-    <system:String x:Key="Button_Clear">지우기</system:String>
-    <system:String x:Key="Button_Download">URL 다운로드</system:String>
-    <system:String x:Key="ToolTip_Paste">클립보드의 URL을 입력란에 붙여넣기 (Ctrl+V)</system:String>
-    <system:String x:Key="ToolTip_Clear">입력한 모든 URL 제거</system:String>
-    <system:String x:Key="ToolTip_Download">입력한 URL 목록을 개별적으로 다운로드</system:String>
-
-    <!--  채널/재생목록  -->
-    <system:String x:Key="Label_ChannelPlaylist">채널 / 재생목록 URL 입력</system:String>
-    <system:String x:Key="Button_ChannelDownload">채널 / 재생목록 다운로드</system:String>
-    <system:String x:Key="ToolTip_ChannelPaste">클립보드의 채널/재생목록 URL 붙여넣기</system:String>
-    <system:String x:Key="ToolTip_ChannelClear">입력한 모든 채널/재생목록 URL 제거</system:String>
-    <system:String x:Key="ToolTip_ChannelDownload">채널 또는 재생목록의 모든 영상 다운로드 (최대 개수: 고급 설정 참조)</system:String>
 
     <!--  저장 경로  -->
     <system:String x:Key="Label_SavePath">저장 경로</system:String>
     <system:String x:Key="Button_Browse">찾기</system:String>
-    <system:String x:Key="Button_Open">열기</system:String>
     <system:String x:Key="ToolTip_SavePath">다운로드한 파일이 저장될 경로</system:String>
     <system:String x:Key="ToolTip_Browse">저장 경로 변경</system:String>
-    <system:String x:Key="ToolTip_Open">탐색기에서 저장 폴더 열기</system:String>
 
     <!--  포맷  -->
     <system:String x:Key="Label_Format">포맷 선택</system:String>
@@ -79,74 +55,33 @@
     <system:String x:Key="Label_MaxDownloads">최대 다운로드 개수 (0은 무한)</system:String>
     <system:String x:Key="ToolTip_MaxDownloads">채널/재생목록 다운로드 시 최대 다운로드 개수 (0은 무한)</system:String>
 
-    <!--  다운로드 제어  -->
-    <system:String x:Key="Button_Pause">일시정지</system:String>
-    <system:String x:Key="Button_Resume">재개</system:String>
-    <system:String x:Key="Button_Stop">정지</system:String>
-    <system:String x:Key="ToolTip_Pause">현재 다운로드 일시정지</system:String>
-    <system:String x:Key="ToolTip_Resume">일시정지된 다운로드 재개</system:String>
-    <system:String x:Key="ToolTip_Stop">현재 다운로드 정지</system:String>
-
     <!--  예약 다운로드  -->
-    <system:String x:Key="Label_ManualSchedule">수동 예약 다운로드</system:String>
     <system:String x:Key="Label_AutoSchedule">자동 예약 설정</system:String>
     <system:String x:Key="Description_AutoSchedule">윈도우 작업 스케줄러를 이용하여 예약된 채널들을 지정한 시간에 자동으로 다운로드합니다.</system:String>
-    <system:String x:Key="Label_ScheduleStatus">현재 상태</system:String>
-    <system:String x:Key="Button_AddSchedule">예약 추가</system:String>
     <system:String x:Key="Button_RefreshStatus">상태 새로고침</system:String>
-    <system:String x:Key="Button_RemoveSchedule">예약 삭제</system:String>
-    <system:String x:Key="Button_RemoveAllSchedules">예약 전체삭제</system:String>
     <system:String x:Key="Button_AutoScheduleSettings">자동 예약 설정</system:String>
-    <system:String x:Key="Button_RunScheduledDownloads">모든 예약 실행</system:String>
-    <system:String x:Key="ToolTip_ScheduleChannelUrl">채널 또는 재생목록 URL 입력</system:String>
-    <system:String x:Key="ToolTip_ScheduleChannelName">채널 이름 (선택사항)</system:String>
-    <system:String x:Key="ToolTip_AddSchedule">채널 URL을 예약 목록에 추가</system:String>
-    <system:String x:Key="ToolTip_RemoveSchedule">선택한 예약 항목 삭제</system:String>
-    <system:String x:Key="ToolTip_RemoveAllSchedules">모든 예약 항목을 삭제</system:String>
     <system:String x:Key="ToolTip_AutoScheduleSettings">자동 예약 실행 시간 및 주기 설정</system:String>
     <system:String x:Key="ToolTip_RefreshStatus">자동 예약 상태 새로고침</system:String>
-    <system:String x:Key="ToolTip_RunScheduledDownloads">예약된 모든 채널/재생목록 다운로드 시작</system:String>
     <system:String x:Key="CheckBox_EnableNotification">다운로드 완료 알림</system:String>
     <system:String x:Key="ToolTip_EnableNotification">다운로드 완료 시 알림 표시</system:String>
 
     <!--  예약 DataGrid 헤더 및 라벨  -->
-    <system:String x:Key="Label_UrlInput_Schedule">URL 입력:</system:String>
-    <system:String x:Key="Button_Paste_Schedule">붙여넣기</system:String>
-    <system:String x:Key="ToolTip_Paste_Schedule">클립보드의 URL을 붙여넣기</system:String>
-    <system:String x:Key="Button_Clear_Schedule">지우기</system:String>
-    <system:String x:Key="ToolTip_Clear_Schedule">입력한 URL 제거</system:String>
-    <system:String x:Key="Label_ChannelName">채널 이름:</system:String>
     <system:String x:Key="Header_Select">선택</system:String>
-    <system:String x:Key="Header_ChannelName">채널 이름</system:String>
-    <system:String x:Key="Header_Url">URL</system:String>
-    <system:String x:Key="Header_AddedDate">추가 날짜</system:String>
-    <system:String x:Key="Button_RemoveSelectedSchedule">수동 예약 선택 삭제</system:String>
-    <system:String x:Key="ToolTip_RemoveSelectedSchedule">선택한 수동 예약 항목들을 삭제합니다</system:String>
-    <system:String x:Key="Button_RunSelectedSchedule">선택 예약 실행</system:String>
-    <system:String x:Key="ToolTip_RunSelectedSchedule">선택한 예약 채널만 즉시 실행합니다</system:String>
     <system:String x:Key="Label_RegisteredScheduleList">등록된 스케줄 목록</system:String>
     <system:String x:Key="Header_TaskName">작업 이름</system:String>
     <system:String x:Key="Header_Frequency">실행 주기</system:String>
     <system:String x:Key="Header_ExecutionTime">실행 시간</system:String>
     <system:String x:Key="Header_NextRun">다음 실행</system:String>
     <system:String x:Key="Button_EditSchedule">스케줄 편집</system:String>
-    <system:String x:Key="ToolTip_EditSchedule">선택한 자동 예약 스케줄을 편집합니다</system:String>
     <system:String x:Key="Button_RemoveSelectedAutoSchedule">자동 예약 선택 삭제</system:String>
     <system:String x:Key="ToolTip_RemoveSelectedAutoSchedule">선택한 자동 예약 스케줄들을 삭제합니다</system:String>
     <system:String x:Key="Button_RemoveAllAutoSchedules">자동 예약 전체 삭제</system:String>
     <system:String x:Key="ToolTip_RemoveAllAutoSchedules">모든 자동 예약 스케줄을 삭제합니다</system:String>
-    <system:String x:Key="Button_SelectAll">전체 선택</system:String>
-    <system:String x:Key="ToolTip_SelectAll">모든 스케줄 항목을 선택/해제합니다</system:String>
     <system:String x:Key="Button_OpenTaskScheduler">작업 스케줄러</system:String>
     <system:String x:Key="ToolTip_OpenTaskScheduler">Windows 작업 스케줄러를 엽니다</system:String>
     <system:String x:Key="Button_EditSchedule_Main">스케줄 편집</system:String>
     <system:String x:Key="ToolTip_EditSchedule_Main">선택한 스케줄을 편집합니다</system:String>
     <system:String x:Key="Message_EditScheduleMultipleSelected">스케줄 편집을 위해서는 하나의 스케줄만 선택해야 합니다</system:String>
-
-    <!--  진행 상태  -->
-    <system:String x:Key="Label_Speed">속도:</system:String>
-    <system:String x:Key="Label_ETA">ETA:</system:String>
-    <system:String x:Key="Label_Loading">로딩 중...</system:String>
 
     <!--  스케줄 설정 다이얼로그  -->
     <system:String x:Key="Dialog_AutoScheduleSettings">자동 예약 설정</system:String>
@@ -194,40 +129,19 @@
     <system:String x:Key="Dialog_Error">오류</system:String>
     <system:String x:Key="Dialog_Notice">알림</system:String>
     <system:String x:Key="Dialog_Confirm">확인</system:String>
-    <system:String x:Key="Dialog_SelectionError">선택 오류</system:String>
     <system:String x:Key="Dialog_InputError">입력 오류</system:String>
-    <system:String x:Key="Dialog_DeleteConfirm">삭제 확인</system:String>
     <system:String x:Key="Dialog_DeleteAllConfirm">전체 삭제 확인</system:String>
-    <system:String x:Key="Dialog_RemoveAllSchedulesConfirm">예약 전체삭제 확인</system:String>
     <system:String x:Key="Dialog_DeleteComplete">삭제 완료</system:String>
     <system:String x:Key="Dialog_DeleteFailed">삭제 실패</system:String>
     <system:String x:Key="Dialog_DeleteResult">삭제 결과</system:String>
-    <system:String x:Key="Dialog_UpdateCheck">업데이트 확인</system:String>
-    <system:String x:Key="Dialog_DownloadComplete">다운로드 완료</system:String>
-    <system:String x:Key="Dialog_About">정보</system:String>
-    <system:String x:Key="Dialog_LanguageChanged">언어 변경</system:String>
-    <system:String x:Key="Dialog_SaveLog">로그 저장</system:String>
     <system:String x:Key="Dialog_RegisterComplete">등록 완료</system:String>
     <system:String x:Key="Dialog_EditComplete">수정 완료</system:String>
     <system:String x:Key="Dialog_RegisterFailed">등록 실패</system:String>
     <system:String x:Key="Dialog_EditFailed">수정 실패</system:String>
     <system:String x:Key="Dialog_EditAutoSchedule">자동 예약 편집</system:String>
-    <system:String x:Key="Label_PreRelease">Pre-release</system:String>
-    <system:String x:Key="Label_StableRelease">정식 릴리스</system:String>
-    <system:String x:Key="Message_UpdateAvailable">새 {0} {1} 버전이 있습니다. 업데이트 하시겠습니까?</system:String>
     <system:String x:Key="Message_UpdateFailed">업데이트 실행 실패</system:String>
-    <system:String x:Key="Message_DownloadCompleted">다운로드가 완료되었습니다.</system:String>
     <system:String x:Key="Message_ExePathNotFound">실행 파일 경로를 찾을 수 없습니다.</system:String>
     <system:String x:Key="Message_RestartFailed">프로그램 재시작 실패: {0}</system:String>
-    <system:String x:Key="Message_LanguageChanged">언어가 '{0}'(으)로 변경되었습니다.</system:String>
-    <system:String x:Key="Message_LogSaved" xml:space="preserve">로그가 저장되었습니다:&#x0a;{0}</system:String>
-    <system:String x:Key="Message_LogSaveFailed" xml:space="preserve">로그 저장 실패:&#x0a;{0}</system:String>
-    <system:String x:Key="Message_SelectSchedulesToRemove">삭제할 예약 항목을 체크박스로 선택하세요.</system:String>
-    <system:String x:Key="Message_ConfirmRemoveSelectedSchedules">선택한 {0}개 항목을 삭제하시겠습니까?</system:String>
-    <system:String x:Key="Message_NoSchedulesToRemove">삭제할 예약 항목이 없습니다.</system:String>
-    <system:String x:Key="Message_ConfirmRemoveAllSchedules">모든 예약 항목({0}개)을 삭제하시겠습니까?</system:String>
-    <system:String x:Key="Message_SelectSchedulesToRun">실행할 예약 항목을 체크박스로 선택하세요.</system:String>
-    <system:String x:Key="Message_NoScheduledChannels">예약된 채널이 없습니다.</system:String>
     <system:String x:Key="Message_CheckAutoSchedulesToDelete">삭제할 스케줄을 체크박스로 선택해주세요.</system:String>
     <system:String x:Key="Message_ConfirmDeleteSelectedAutoSchedules">선택한 {0}개 자동 예약을 삭제하시겠습니까?</system:String>
     <system:String x:Key="Message_DeleteResult">삭제 완료: {0}개, 실패: {1}개</system:String>
@@ -253,7 +167,6 @@
     <system:String x:Key="Message_SubtitleLangInvalid">자막 언어 값이 올바르지 않아 자막 없이 받습니다.</system:String>
     <system:String x:Key="Message_DownloadUrlRejected">http(s) 주소가 아니거나, 너무 길거나, 사용자 정보·제어 문자가 들어 있어 받지 않습니다.</system:String>
     <system:String x:Key="Message_UnknownFormat">알 수 없는 다운로드 형식이어서 받지 않습니다. 설정에서 형식을 다시 선택하세요.</system:String>
-    <system:String x:Key="Message_DownloadRunFailed">다운로드 중 예기치 않은 오류가 발생해 남은 항목을 중단했습니다.</system:String>
     <system:String x:Key="Message_DownloadDone">✅ 다운로드 완료</system:String>
     <system:String x:Key="Message_DownloadCompletedWithFailures">✅ 다운로드 완료 (실패 {0}개)</system:String>
     <system:String x:Key="Message_DownloadNoNewVideos">✅ 다운로드 완료 · 새 영상 없음</system:String>
@@ -265,7 +178,6 @@
     <system:String x:Key="Message_DownloadFailedWithError">❌ 다운로드 실패: {0}</system:String>
     <system:String x:Key="Message_DownloadFailedExitCode">❌ 다운로드 실패 (종료 코드 {0})</system:String>
     <system:String x:Key="Message_DownloadNotStarted">❌ 다운로드를 시작하지 못했습니다.</system:String>
-    <system:String x:Key="Status_EtaCompleted">완료 ✅</system:String>
 
     <!--  메인 탭 (4단계)  -->
     <system:String x:Key="Tab_Queue">대기열</system:String>
@@ -401,9 +313,7 @@
     <system:String x:Key="Settings_SaveFailed">설정을 저장하지 못했습니다. 바꾼 값은 이번 실행에만 적용됩니다.</system:String>
     <system:String x:Key="Settings_DefaultsHint">메인 창 Options 의 초기값입니다. 메인 창에서 바꾼 값은 그때 넣는 항목에만 적용됩니다.</system:String>
     <system:String x:Key="Settings_About_Version">버전 {0}</system:String>
-    <system:String x:Key="Settings_About_NewVersion">새 버전 {0} 있음</system:String>
     <system:String x:Key="Settings_About_ReleaseNotes">릴리스 노트</system:String>
-    <system:String x:Key="Settings_About_Licenses">라이선스</system:String>
     <system:String x:Key="Settings_About_Credits">yt-dlp·ffmpeg 를 사용합니다. .NET 8 WPF · Windows</system:String>
 
     <!--  도구 탭 (F7)  -->
@@ -437,5 +347,33 @@
     <!--  종료 확인 (F8): 취소=Button_Cancel  -->
     <system:String x:Key="Exit_ConfirmTitle">다운로드 진행 중</system:String>
     <system:String x:Key="Exit_ConfirmBody">지금 종료하면 진행 중인 다운로드를 멈추고 큐를 비웁니다. 다음에 실행해도 큐는 복원되지 않습니다.</system:String>
-    <system:String x:Key="Exit_Ok">종료</system:String>
+
+    <!--  앱 업데이트 로그 (AppUpdateService → LogEntry)  -->
+    <system:String x:Key="AppUpdate_CheckFailed">❌ 업데이트 확인 실패: {0}</system:String>
+    <system:String x:Key="AppUpdate_NoReleases">ℹ️ 첫 버전입니다. 아직 등록된 릴리스가 없습니다.</system:String>
+    <system:String x:Key="AppUpdate_AssetNotFound">❌ 업데이트 파일을 찾을 수 없습니다: {0}</system:String>
+    <system:String x:Key="AppUpdate_UpToDate">✅ 최신 버전을 사용 중입니다.</system:String>
+    <system:String x:Key="AppUpdate_DownloadStarted">[INFO] 업데이트 파일 다운로드 시작</system:String>
+    <system:String x:Key="AppUpdate_DownloadCompleted">[INFO] 업데이트 파일 다운로드 완료</system:String>
+    <system:String x:Key="AppUpdate_DownloadFailed">[ERROR] 다운로드 실패: {0}</system:String>
+    <system:String x:Key="AppUpdate_InstallerStarting">[INFO] 설치 프로그램 실행 중...</system:String>
+    <system:String x:Key="AppUpdate_InstallerStarted">[INFO] 설치 프로그램이 실행되었습니다. 현재 앱을 종료합니다.</system:String>
+    <system:String x:Key="AppUpdate_InstallerFailed">[ERROR] 설치 실행 실패: {0}</system:String>
+    <system:String x:Key="AppUpdate_UpdaterNotFound">[ERROR] Updater.exe를 찾을 수 없습니다.</system:String>
+    <system:String x:Key="AppUpdate_UpdaterStartFailed">[ERROR] Updater 프로세스 시작 실패</system:String>
+    <system:String x:Key="AppUpdate_UpdaterFailed">[ERROR] Updater 실행 실패: {0}</system:String>
+    <system:String x:Key="AppUpdate_UpdaterStarted">[INFO] Updater가 실행되었습니다. 현재 앱을 종료합니다.</system:String>
+
+    <!--  예약 주기 표시 (ScheduleTaskInfo.Frequency → 예약 탭 표)  -->
+    <system:String x:Key="Schedule_FreqDaily">매일</system:String>
+    <system:String x:Key="Schedule_FreqWeekly">매주</system:String>
+    <system:String x:Key="Schedule_FreqEvery2Weeks">2주마다</system:String>
+    <system:String x:Key="Schedule_FreqEvery3Weeks">3주마다</system:String>
+    <system:String x:Key="Schedule_FreqMonthly">매월</system:String>
+    <system:String x:Key="Schedule_FreqEveryNDays">{0}일마다</system:String>
+
+    <!--  예약 삭제 로그 (ScheduleActions)  -->
+    <system:String x:Key="Schedule_Deleted">✅ 자동 예약 삭제: {0}</system:String>
+    <system:String x:Key="Schedule_DeleteFailed">❌ 자동 예약 삭제 실패: {0}</system:String>
+    <system:String x:Key="Schedule_AllDeleted">✅ 자동 예약 전체 삭제: {0}개 항목 삭제됨</system:String>
 </ResourceDictionary>

@@ -53,21 +53,13 @@ namespace ytDownloader
             }
 
             // 주기 및 시간 설정
-            // FrequencyDays를 파싱하여 콤보박스 설정
-            if (task.FrequencyDays.EndsWith("일마다"))
+            // 주기(일 수, 작업 이름에서 읽은 구조화 값)로 콤보박스 설정 — 표시 문구는 파싱하지 않는다
+            for (int i = 0; i < cmbFrequency.Items.Count; i++)
             {
-                string daysStr = task.FrequencyDays.Replace("일마다", "").Trim();
-                if (int.TryParse(daysStr, out int days))
+                if (cmbFrequency.Items[i] is ComboBoxItem item && item.Tag is int tagValue && tagValue == task.Frequency)
                 {
-                    // cmbFrequency에서 해당 값 찾기
-                    for (int i = 0; i < cmbFrequency.Items.Count; i++)
-                    {
-                        if (cmbFrequency.Items[i] is ComboBoxItem item && item.Tag is int tagValue && tagValue == days)
-                        {
-                            cmbFrequency.SelectedIndex = i;
-                            break;
-                        }
-                    }
+                    cmbFrequency.SelectedIndex = i;
+                    break;
                 }
             }
 
@@ -255,7 +247,7 @@ namespace ytDownloader
             {
                 foreach (var task in tasks)
                 {
-                    // 객체를 직접 추가 (ToString()이 자동으로 호출됨)
+                    task.FrequencyDays = Views.ScheduleView.FrequencyText(task.Frequency); // ToString() 표시용
                     lstScheduledTasks.Items.Add(task);
                 }
             }

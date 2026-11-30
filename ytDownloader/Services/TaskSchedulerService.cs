@@ -16,7 +16,7 @@ namespace ytDownloader.Services
         public int Frequency { get; set; }
         public int Hour { get; set; }
         public int Minute { get; set; }
-        public string DisplayText => $"{TaskName}: {FrequencyText} {Hour:D2}:{Minute:D2}";
+        public string DisplayText => $"{TaskName}: {FrequencyDays} {Hour:D2}:{Minute:D2}";
 
         /// <summary>체크박스 선택 여부</summary>
         public bool IsSelected
@@ -32,8 +32,8 @@ namespace ytDownloader.Services
             }
         }
 
-        /// <summary>실행 주기 (DataGrid용)</summary>
-        public string FrequencyDays => FrequencyText;
+        /// <summary>실행 주기 표시 문구 (DataGrid용). 서비스는 Loc 를 못 쓰므로 UI 가 Frequency 로 채운다(design D8)</summary>
+        public string FrequencyDays { get; set; } = string.Empty;
 
         /// <summary>실행 시간 (DataGrid용)</summary>
         public string ExecutionTime => $"{Hour:D2}:{Minute:D2}";
@@ -54,22 +54,6 @@ namespace ytDownloader.Services
                 {
                     return today.AddDays(Frequency);
                 }
-            }
-        }
-
-        private string FrequencyText
-        {
-            get
-            {
-                return Frequency switch
-                {
-                    1 => "매일",
-                    7 => "매주",
-                    14 => "2주마다",
-                    21 => "3주마다",
-                    30 => "매월",
-                    _ => $"{Frequency}일마다"
-                };
             }
         }
 
@@ -212,16 +196,17 @@ namespace ytDownloader.Services
 
                     if (process.ExitCode != 0) return tasks;
 
-                    // ytDownloader 작업 이름 추출
+                    // ytDownloader 작업 이름 추출. 항목 이름("TaskName:" 등)은 OS 언어마다 달라
+                    // ':' 뒤 값에서 앞의 '\' 를 뗀 값이 작업 이름 접두어로 시작하는 줄만 쓴다
                     var taskNames = new List<string>();
                     var lines = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
 
                     foreach (var line in lines)
                     {
-                        if (line.StartsWith("작업 이름:") || line.StartsWith("TaskName:"))
+                        if (line.Contains(':'))
                         {
                             var taskName = line.Split(':', 2)[1].Trim();
-                            if (taskName.Contains(TaskNamePrefix))
+                            if (taskName.TrimStart('\\').StartsWith(TaskNamePrefix, StringComparison.Ordinal))
                             {
                                 taskNames.Add(taskName);
                             }
@@ -285,67 +270,6 @@ namespace ytDownloader.Services
             {
                 return null;
             }
-        }
-
-        /// <summary>
-        /// 시간 문자열에서 시간과 분 추출
-        /// </summary>
-        private bool TryParseScheduleInfo(string timeStr, out int hour, out int minute)
-        {
-            hour = 0;
-            minute = 0;
-
-            try
-            {
-                // 예: "2025-11-18 오전 2:00:00" 형식
-                var match = Regex.Match(timeStr, @"(\d{1,2}):(\d{2})");
-                if (match.Success)
-                {
-                    hour = int.Parse(match.Groups[1].Value);
-                    minute = int.Parse(match.Groups[2].Value);
-
-                    // 오후 처리
-                    if (timeStr.Contains("오후") || timeStr.Contains("PM"))
-                    {
-                        if (hour < 12) hour += 12;
-                    }
-                    else if (timeStr.Contains("오전") || timeStr.Contains("AM"))
-                    {
-                        if (hour == 12) hour = 0;
-                    }
-
-                    return true;
-                }
-            }
-            catch
-            {
-                // 파싱 실패
-            }
-
-            return false;
-        }
-
-        /// <summary>
-        /// 주기 정보 문자열에서 숫자 추출
-        /// </summary>
-        private int ExtractFrequency(string line)
-        {
-            try
-            {
-                // 한글: "간격: 3일 마다" 또는 "간격:                  3일 마다"
-                // 영어: "Repeat:                       Every 3 Day(s)"
-                var match = Regex.Match(line, @"(\d+)\s*[일Day]");
-                if (match.Success)
-                {
-                    return int.Parse(match.Groups[1].Value);
-                }
-            }
-            catch
-            {
-                // 파싱 실패
-            }
-
-            return 1; // 기본값
         }
 
         /// <summary>

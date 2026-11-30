@@ -100,10 +100,22 @@ namespace ytDownloader.Views
 
                 foreach (var task in tasks)
                 {
+                    task.FrequencyDays = FrequencyText(task.Frequency);
                     _autoScheduledTasksCollection.Add(task);
                 }
             });
         }
+
+        /// <summary>주기(일 수) 표시 문구. 서비스 대신 UI 가 Loc 로 만든다(design D8)</summary>
+        internal static string FrequencyText(int days) => days switch
+        {
+            1 => Loc.T("Schedule_FreqDaily"),
+            7 => Loc.T("Schedule_FreqWeekly"),
+            14 => Loc.T("Schedule_FreqEvery2Weeks"),
+            21 => Loc.T("Schedule_FreqEvery3Weeks"),
+            30 => Loc.T("Schedule_FreqMonthly"),
+            _ => Loc.T("Schedule_FreqEveryNDays", days)
+        };
 
         /// <summary>
         /// 상태 새로고침 버튼 클릭

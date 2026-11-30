@@ -1,26 +1,11 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
-using System.Reflection;
-using System.Runtime.Versioning;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Navigation;
 using ytDownloader.Localization;
 using ytDownloader.Models;
 using ytDownloader.Services;
-// 2025-11 .NET 8.0, C# 12.0
-// ✅ 자동 업데이트
-// ✅ 라이트 / 다크 모드 전환
-// ✅ 키보드 단축키 (Ctrl+S, Ctrl+,)
-// ✅ 드래그 앤 드롭 (URL 입력란)
-// ✅ 로그 저장 기능
-// ✅ 언어 전환 (한국어/English)
-// ❌ 웹뷰 내장
-// ✅ 채널 예약 다운로드
-// ✅  다운로드 정지
-// ✅ 다운로드 후 알림
 
 namespace ytDownloader
 {
@@ -114,19 +99,6 @@ namespace ytDownloader
                 return;
             }
             _notifier.ShowQueueFinished(completed, failed);
-        }
-
-        /// <summary>
-        /// 하이퍼링크 클릭 이벤트
-        /// </summary>
-        private void Hyperlink_RequestNavigate(object sender, RequestNavigateEventArgs e)
-        {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = e.Uri.AbsoluteUri,
-                UseShellExecute = true
-            });
-            e.Handled = true;
         }
 
         /// <summary>
@@ -241,17 +213,6 @@ namespace ytDownloader
             base.OnClosed(e);
         }
 
-        // ===== 예약 다운로드 =====
-
-        /// <summary>
-        /// 예약 목록 새로고침
-        /// </summary>
-        private void RefreshScheduledChannelsList()
-        {
-            // 수동 예약 UI가 제거되었으므로 이 메서드 불필요
-            // 기존 호출 호환성을 위해 빈 메서드로 유지
-        }
-
         /// <summary>
         /// 탭 선택 변경 이벤트
         /// </summary>
@@ -259,10 +220,7 @@ namespace ytDownloader
         {
             // 예약 탭이 선택되었을 때만 새로고침
             if (mainTabControl.SelectedItem == scheduleTabItem)
-            {
-                RefreshScheduledChannelsList();
                 await scheduleView.UpdateSchedulerStatusAsync();
-            }
         }
 
     }

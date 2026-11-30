@@ -103,7 +103,7 @@ namespace ytDownloader.Services
             }
             catch (Exception ex)
             {
-                throw new Exception($"설정 로드 오류: {ex.Message}", ex);
+                throw new Exception($"settings load failed: {ex.Message}", ex);
             }
         }
 
@@ -136,7 +136,7 @@ namespace ytDownloader.Services
             }
             catch (Exception ex)
             {
-                throw new Exception($"설정 저장 오류: {ex.Message}", ex);
+                throw new Exception($"settings save failed: {ex.Message}", ex);
             }
         }
 
@@ -188,7 +188,7 @@ namespace ytDownloader.Services
             }
             catch (Exception ex)
             {
-                throw new Exception($"스케줄러 설정 저장 오류: {ex.Message}", ex);
+                throw new Exception($"scheduler settings save failed: {ex.Message}", ex);
             }
         }
 
@@ -230,7 +230,7 @@ namespace ytDownloader.Services
             }
             catch (Exception ex)
             {
-                throw new Exception($"스케줄러 설정 로드 오류: {ex.Message}", ex);
+                throw new Exception($"scheduler settings load failed: {ex.Message}", ex);
             }
         }
 
@@ -286,7 +286,7 @@ namespace ytDownloader.Services
             }
             catch (Exception ex)
             {
-                throw new Exception($"스케줄러 설정 전체 로드 오류: {ex.Message}", ex);
+                throw new Exception($"scheduler settings load-all failed: {ex.Message}", ex);
             }
 
             return settingsMap;
@@ -314,7 +314,7 @@ namespace ytDownloader.Services
             }
             catch (Exception ex)
             {
-                throw new Exception($"스케줄러 설정 삭제 오류: {ex.Message}", ex);
+                throw new Exception($"scheduler settings delete failed: {ex.Message}", ex);
             }
         }
     }

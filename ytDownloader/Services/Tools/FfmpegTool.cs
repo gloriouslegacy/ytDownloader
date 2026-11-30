@@ -18,7 +18,7 @@ namespace ytDownloader.Services.Tools
         private const string LatestApiUrl = "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest";
         private const string ReleaseUrl = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/";
         private const string ZipName = "ffmpeg-master-latest-win64-gpl-shared.zip";
-        // [추정] BtbN 릴리스의 체크섬 파일 이름·sha256sum 형식(Windows 에서 실측 필요)
+        // 메인이 2026-11-30 실제 릴리스로 확인: `<sha256>  ffmpeg-master-latest-win64-gpl-shared.zip`
         private const string SumsName = "checksums.sha256";
         private const long MaxBytes = 300L << 20;
 

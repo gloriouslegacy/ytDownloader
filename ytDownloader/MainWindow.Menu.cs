@@ -1,14 +1,8 @@
 using System.ComponentModel;
 using System.Diagnostics;
-using System.IO;
-using System.Runtime.Versioning;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Navigation;
 using ytDownloader.Localization;
-using ytDownloader.Models;
-using ytDownloader.Services;
 
 namespace ytDownloader
 {
@@ -69,29 +63,8 @@ namespace ytDownloader
             }
         }
 
-        /// <summary>
-        /// 메뉴: 로그 저장(Ctrl+S). 로그 패널의 저장과 같은 방식(파일 대화상자, 실패 → "로그를 저장하지 못했습니다", F10)
-        /// </summary>
-        private async void MenuSaveLog_Click(object sender, RoutedEventArgs e)
-        {
-            var dialog = new Microsoft.Win32.SaveFileDialog
-            {
-                Filter = Loc.T("Log_SaveFilter"),
-                FileName = $"ytDownloader_log_{DateTime.Now:yyyyMMdd_HHmmss}.txt",
-            };
-            if (dialog.ShowDialog(this) != true) return;
-
-            try
-            {
-                await File.WriteAllTextAsync(dialog.FileName, queueView.Log.Text);
-                txtStatusBar.Text = Loc.T("Log_Saved", dialog.FileName);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                txtStatusBar.Text = Loc.T("Log_SaveFailed");
-                AppendOutput($"{Loc.T("Log_SaveFailed")} path={dialog.FileName} ({ex.GetType().Name}: {ex.Message})");
-            }
-        }
+        /// <summary>메뉴: 로그 저장(Ctrl+S). 로그 패널의 저장과 같은 진입점(F10)</summary>
+        private void MenuSaveLog_Click(object sender, RoutedEventArgs e) => queueView.Log.Save();
 
         /// <summary>
         /// 키보드 단축키 설정: Ctrl+S 로그 저장, Ctrl+, 설정 창(F10)

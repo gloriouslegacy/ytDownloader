@@ -4,7 +4,6 @@ using System.Runtime.Versioning;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Markup;
 using ytDownloader.Localization;
 using ytDownloader.Models;
 using ytDownloader.Services;
@@ -129,9 +128,9 @@ namespace ytDownloader.Views.Settings
             {
                 apply?.Invoke();
             }
-            catch (Exception ex) when (ex is IOException or XamlParseException or InvalidOperationException)
+            catch (Exception ex)
             {
-                // 복구: 테마·언어 사전 로드 실패(리소스 없음·XAML 오류). 저장된 값은 다음 실행에 다시 시도된다
+                // 복구(UI 경계): 테마·언어 사전 로드 실패(리소스 없음·XAML 오류 등). 저장된 값은 다음 실행에 다시 시도된다
                 Trace.TraceWarning($"settings_apply_failed source=general_tab error={ex}");
                 _showError!(Loc.T("Dialog_Error"));
             }

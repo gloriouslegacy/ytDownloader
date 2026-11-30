@@ -5,59 +5,6 @@ using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
-using ytDownloader.Services.Tools;
-
-namespace ytDownloader.Services
-{
-    /// <summary>
-    /// yt-dlp 및 ffmpeg 업데이트 서비스. 시작 흐름(MainWindow.Updates)이 9b2 에서 UpdateChecker 로 바뀔 때까지만 남는 파사드:
-    /// 도구별 확인(현재·최신) → 없거나 새 버전이면 설치를 차례로 부른다
-    /// </summary>
-    public class ToolUpdateService
-    {
-        private readonly YtDlpTool _ytDlp;
-        private readonly FfmpegTool _ffmpeg;
-
-        /// <summary>
-        /// 로그 메시지 출력 이벤트
-        /// </summary>
-        public event Action<string>? LogMessage;
-
-        public ToolUpdateService()
-        {
-            var paths = new ToolPaths();
-            _ytDlp = new YtDlpTool(paths);
-            _ffmpeg = new FfmpegTool(paths);
-        }
-
-        /// <summary>
-        /// 모든 도구 업데이트 (yt-dlp, ffmpeg 순차 실행)
-        /// </summary>
-        public async Task UpdateAllToolsAsync()
-        {
-            await UpdateAsync("yt-dlp", _ytDlp.GetCurrentVersionAsync, _ytDlp.GetLatestVersionAsync, YtDlpTool.IsNewer, _ytDlp.InstallOrUpdateAsync);
-            await UpdateAsync("ffmpeg", _ffmpeg.GetCurrentVersionAsync, _ffmpeg.GetLatestVersionAsync, FfmpegTool.IsNewer, _ffmpeg.InstallOrUpdateAsync);
-        }
-
-        /// <summary>없으면 설치, 있으면 최신과 비교해 새 버전일 때만 설치. 확인 실패면 설치하지 않는다(원인은 각 도구가 Trace 로 남김)</summary>
-        private async Task UpdateAsync(string name, Func<Task<ToolVersionResult>> current, Func<Task<ToolVersionResult>> latest,
-            Func<string, string, bool> isNewer, Func<Task<bool>> install)
-        {
-            // shortcut: 아래 한국어 문구는 이동 전 도구 코드의 문구 그대로, 9b2 에서 파사드와 함께 삭제
-            LogMessage?.Invoke($"⏳ {name} 업데이트 확인 중...");
-            ToolVersionResult now = await current();
-            bool ok = !now.Failed;
-            if (ok && now.Version == null)
-                ok = await install();
-            else if (ok)
-            {
-                ToolVersionResult newest = await latest();
-                ok = !newest.Failed && (!isNewer(now.Version!, newest.Version!) || await install());
-            }
-            LogMessage?.Invoke(ok ? $"✅ {name} 업데이트 확인 완료" : $"❌ {name} 업데이트 오류");
-        }
-    }
-}
 
 namespace ytDownloader.Services.Tools
 {
