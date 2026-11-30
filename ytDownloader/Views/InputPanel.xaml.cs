@@ -14,7 +14,8 @@ namespace ytDownloader.Views
     public partial class InputPanel : UserControl
     {
         private QueueRunner _queue = null!;
-        private Func<DownloadOptions> _currentOptions = null!;
+        private Func<DownloadOptions?> _currentOptions = null!;
+        private bool _optionsValid = true;
 
         public InputPanel()
         {
@@ -22,12 +23,20 @@ namespace ytDownloader.Views
         }
 
         /// <summary>
-        /// 큐와 이번 다운로드 옵션(F4) 공급자를 연결한다 (AppServices 도입 전 임시 주입). 옵션은 추가하는 순간 읽고 QueueRunner 가 항목마다 복사한다
+        /// 큐와 이번 다운로드 옵션(F4) 공급자를 연결한다 (AppServices 도입 전 임시 주입). 옵션은 추가하는 순간 읽고 QueueRunner 가 항목마다 복사한다.
+        /// 공급자가 null 을 내면(저장 폴더를 만들 수 없거나 쓸 수 없음) 추가하지 않는다
         /// </summary>
-        internal void Initialize(QueueRunner queue, Func<DownloadOptions> currentOptions)
+        internal void Initialize(QueueRunner queue, Func<DownloadOptions?> currentOptions)
         {
             _queue = queue;
             _currentOptions = currentOptions;
+        }
+
+        /// <summary>Options 편집기 값이 유효한가(F4 최대 N). false 면 Add to Queue 비활성</summary>
+        internal void SetOptionsValid(bool valid)
+        {
+            _optionsValid = valid;
+            UpdateAddEnabled();
         }
 
         /// <summary>
@@ -35,16 +44,25 @@ namespace ytDownloader.Views
         /// </summary>
         private void txtUrls_TextChanged(object sender, TextChangedEventArgs e)
         {
-            btnAdd.IsEnabled = !string.IsNullOrWhiteSpace(txtUrls.Text);
+            UpdateAddEnabled();
             txtPlaceholder.Visibility = txtUrls.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
+        private void UpdateAddEnabled() => btnAdd.IsEnabled = _optionsValid && !string.IsNullOrWhiteSpace(txtUrls.Text);
+
         /// <summary>
-        /// 유효한 줄마다 '대기' 항목 추가 → 추가·무효·중복 개수 문구, 입력란 비움(F1)
+        /// 유효한 줄마다 '대기' 항목 추가 → 추가·무효·중복 개수 문구, 입력란 비움(F1).
+        /// 저장 폴더를 만들 수 없거나 쓸 수 없으면 추가하지 않고 문구만, 입력은 그대로 둔다(F4)
         /// </summary>
         private void btnAdd_Click(object sender, RoutedEventArgs e)
         {
-            EnqueueResult r = _queue.Enqueue(UrlInput.Lines(txtUrls.Text), _currentOptions(), "manual");
+            DownloadOptions? options = _currentOptions();
+            if (options == null)
+            {
+                txtStatus.Text = Loc.T("Input_FolderRejected");
+                return;
+            }
+            EnqueueResult r = _queue.Enqueue(UrlInput.Lines(txtUrls.Text), options, "manual");
             var parts = new List<string>();
             if (r.Added > 0) parts.Add(Loc.T("Input_Added", r.Added));
             if (r.Invalid > 0) parts.Add(Loc.T("Input_SkippedInvalid", r.Invalid));

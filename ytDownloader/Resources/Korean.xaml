@@ -281,6 +281,10 @@
     <system:String x:Key="Input_SkippedDuplicate">중복 {0}개를 건너뛰었습니다</system:String>
     <system:String x:Key="Input_PasteEmpty">클립보드에 텍스트가 없습니다.</system:String>
     <system:String x:Key="Input_PasteFailed">클립보드를 읽지 못했습니다. 잠시 뒤 다시 시도하세요.</system:String>
+    <system:String x:Key="Input_FolderRejected">저장 폴더를 만들 수 없거나 쓸 수 없어 추가하지 않았습니다.</system:String>
+
+    <!--  Options 편집기 (F4)  -->
+    <system:String x:Key="Options_Header">Options (큐에 넣을 때 적용)</system:String>
 
     <!--  QueueView (F2·F3): 상태·단계 키 끝은 QueueItemState·DownloadStage 값 이름  -->
     <system:String x:Key="Queue_State_Waiting">대기</system:String>

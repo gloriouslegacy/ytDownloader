@@ -281,6 +281,10 @@
     <system:String x:Key="Input_SkippedDuplicate">Skipped {0} duplicate(s)</system:String>
     <system:String x:Key="Input_PasteEmpty">The clipboard has no text.</system:String>
     <system:String x:Key="Input_PasteFailed">Could not read the clipboard. Please try again in a moment.</system:String>
+    <system:String x:Key="Input_FolderRejected">Not added: the save folder cannot be created or written.</system:String>
+
+    <!--  Options editor (F4)  -->
+    <system:String x:Key="Options_Header">Options (applied when adding to the queue)</system:String>
 
     <!--  QueueView (F2/F3): state/stage key suffixes are QueueItemState/DownloadStage value names  -->
     <system:String x:Key="Queue_State_Waiting">Queued</system:String>

@@ -68,9 +68,17 @@ namespace ytDownloader.Services
                 log.Write(Entry("Scheduled_Finished", completedCount, failedCount));
                 if (s.EnableNotification)
                 {
-                    using var notifier = new Notifier();
-                    notifier.ShowScheduledFinished(s.TaskName, completedCount, failedCount);
-                    await Task.Delay(Notifier.DisplayTime);
+                    // 알림 경계(복구): 트레이 아이콘 생성·표시 실패는 알림만 건너뛴다(다운로드 결과·예약 로그·종료는 그대로)
+                    try
+                    {
+                        using var notifier = new Notifier();
+                        notifier.ShowScheduledFinished(s.TaskName, completedCount, failedCount);
+                        await Task.Delay(Notifier.DisplayTime);
+                    }
+                    catch (Exception ex) when (ex is ArgumentException or System.ComponentModel.Win32Exception or FileNotFoundException or System.Runtime.InteropServices.ExternalException)
+                    {
+                        Trace.TraceWarning($"scheduled_notify_skipped task={traceTask} error={ex}");
+                    }
                 }
             }
             catch (Exception ex)

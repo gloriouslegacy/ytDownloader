@@ -35,6 +35,9 @@ namespace ytDownloader
         // 큐 끝 트레이 알림(F2). 첫 알림 때 만든다(OnQueueDrained)
         private Notifier? _notifier;
 
+        // 창 크기·위치·접힘 상태(state.json, design D5)
+        private readonly AppStateStore _stateStore = new();
+
         // 현재 설정
         private AppSettings _currentSettings;
 
@@ -51,19 +54,25 @@ namespace ytDownloader
 
             // 설정 로드 및 UI 초기화
             _currentSettings = _settingsService.LoadSettings();
-            // 이번 옵션(F4) = 기존 옵션 컨트롤이 바로 저장하는 현재 설정. 채널 모드여야 최대 N 이 붙는다(F4·F2)
-            inputPanel.Initialize(_services.Queue, () => DownloadOptions.FromAppSettings(_currentSettings, string.Empty, isChannelMode: true));
+            // 이번 옵션(F4) = Options 편집기의 현재 값 복사본(기본값과 분리, design D4). 최대 N 이 잘못되면 추가 버튼 비활성
+            inputPanel.Initialize(_services.Queue, CurrentOptionsForEnqueue);
+            optionsEditor.IsValidChanged += (_, _) => inputPanel.SetOptionsValid(optionsEditor.IsValid);
+            inputPanel.SetOptionsValid(optionsEditor.IsValid);
             queueView.Initialize(_services.Queue, text => txtStatusBar.Text = text);
             _services.Queue.QueueDrained += OnQueueDrained;
             historyView.Initialize(_services, () => _currentSettings.SavePath, text => txtStatusBar.Text = text);
             scheduleView.Initialize(_settingsService, _currentSettings, AppendOutput);
             LoadSettingsToUI();
-            AttachSettingsEventHandlers();
             // 테마 적용
             ApplyTheme(_currentSettings.Theme);
 
             // 키보드 단축키 설정
             SetupKeyboardShortcuts();
+
+            // 창·접힘 상태 복원(F10·F4). 접힘이 바뀌면 바로 저장(Options 는 XAML 의 토글 처리 뒤에 불린다)
+            RestoreState(_stateStore.Load());
+            queueView.Log.IsExpandedChanged += (_, _) => _stateStore.Update(s => s.LogPanelExpanded = queueView.Log.IsExpanded);
+            btnToggleOptions.Click += (_, _) => _stateStore.Update(s => s.OptionsExpanded = optionsEditor.Visibility == Visibility.Visible);
 
             // 도구 및 앱 업데이트 시작(예약 실행은 이 창을 만들지 않으므로 하지 않는다, F7)
             _ = UpdateToolsAndAppSequentiallyAsync();
@@ -73,6 +82,15 @@ namespace ytDownloader
         /// 로그 출력 (대기열 탭의 로그 패널, 다른 스레드에서 불러도 된다)
         /// </summary>
         private void AppendOutput(string message) => queueView.Log.Append(message);
+
+        /// <summary>
+        /// 추가할 때 옵션(F4). 저장 폴더가 비었거나 만들 수 없거나 쓸 수 없으면 null → 추가 거부(원인은 FolderProbe 경고 로그)
+        /// </summary>
+        private DownloadOptions? CurrentOptionsForEnqueue()
+        {
+            DownloadOptions options = optionsEditor.GetOptions();
+            return FolderProbe.CanWrite(options.SavePath, $"enqueue_{Guid.NewGuid().ToString("N")[..8]}") ? options : null;
+        }
 
         /// <summary>
         /// 큐가 모두 끝남(F2) → 알림 켬이면 트레이 풍선(완료 n · 실패 n).
@@ -112,7 +130,44 @@ namespace ytDownloader
         /// </summary>
         private void Window_Closing(object sender, CancelEventArgs e)
         {
-            // 설정은 실시간으로 저장되므로 추가 작업 불필요
+            // 닫을 때는 창 크기·위치·최대화만 저장한다(D5, 실패는 로그만). 설정(테마·언어·알림·예약)은 바꿀 때 바로 저장하고, 메인 Options(이번 옵션)는 저장하지 않는다(design D4)
+            Rect bounds = WindowState == WindowState.Normal ? new Rect(Left, Top, ActualWidth, ActualHeight) : RestoreBounds;
+            bool maximized = WindowState == WindowState.Maximized;
+            _stateStore.Update(s =>
+            {
+                s.IsMaximized = maximized;
+                if (bounds.IsEmpty)
+                    return;
+                s.WindowLeft = bounds.Left;
+                s.WindowTop = bounds.Top;
+                s.WindowWidth = bounds.Width;
+                s.WindowHeight = bounds.Height;
+            });
+        }
+
+        /// <summary>
+        /// 저장한 창 상태 복원(design D5, F10). 크기는 최소 이상(숫자 아니면 기본값), 위치가 가상 화면과 겹치지 않거나 없으면 XAML 의 CenterScreen(주 모니터 가운데)
+        /// </summary>
+        private void RestoreState(AppState state)
+        {
+            Width = Math.Max(MinWidth, double.IsFinite(state.WindowWidth) ? state.WindowWidth : AppState.DefaultWidth);
+            Height = Math.Max(MinHeight, double.IsFinite(state.WindowHeight) ? state.WindowHeight : AppState.DefaultHeight);
+            var virtualScreen = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
+            if (state.WindowLeft is double left && state.WindowTop is double top)
+            {
+                Rect visible = Rect.Intersect(new Rect(left, top, Width, Height), virtualScreen);
+                if (!visible.IsEmpty && visible.Width > 0 && visible.Height > 0)
+                {
+                    WindowStartupLocation = WindowStartupLocation.Manual;
+                    Left = left;
+                    Top = top;
+                }
+            }
+            if (state.IsMaximized)
+                WindowState = WindowState.Maximized;
+            queueView.Log.IsExpanded = state.LogPanelExpanded;
+            if (state.OptionsExpanded)
+                btnToggleOptions_Click(btnToggleOptions, new RoutedEventArgs());
         }
 
         /// <summary>창이 닫힘 → 트레이 아이콘 정리</summary>

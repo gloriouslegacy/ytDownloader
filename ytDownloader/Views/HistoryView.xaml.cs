@@ -6,7 +6,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
-using Newtonsoft.Json;
 using ytDownloader.Localization;
 using ytDownloader.Models;
 using ytDownloader.Services;
@@ -152,8 +151,7 @@ namespace ytDownloader.Views
             if (_services == null)
                 return;
             HistoryRecord record = RecordOf(sender);
-            // shortcut: DownloadOptions.Clone() 이 없어 JSON 왕복으로 복사(HistoryRecord·QueueItem 과 같음), 7단계에서 Clone() 이 생기면 교체
-            var options = JsonConvert.DeserializeObject<DownloadOptions>(JsonConvert.SerializeObject(record.Options))!;
+            var options = record.Options.Clone();
             options.SavePath = _currentSavePath();
             EnqueueResult r = _services.Queue.Enqueue(new[] { record.Url }, options, "manual");
             _showStatus(r.Added > 0 ? Loc.T("History_Requeued")

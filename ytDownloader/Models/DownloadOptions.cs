@@ -38,6 +38,9 @@ namespace ytDownloader.Models
         /// <summary>채널 모드 시 최대 다운로드 개수</summary>
         public int MaxDownloads { get; set; } = 5;
 
+        /// <summary>전체 복사본(큐 항목·이번 옵션 분리, design D4). 필드가 값 형식·string 뿐이라 얕은 복사로 충분 — 참조형 필드를 더하면 여기도 고친다</summary>
+        public DownloadOptions Clone() => (DownloadOptions)MemberwiseClone();
+
         /// <summary>
         /// AppSettings로부터 DownloadOptions 생성
         /// </summary>

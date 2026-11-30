@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using Newtonsoft.Json;
 
 namespace ytDownloader.Models
 {
@@ -32,8 +31,7 @@ namespace ytDownloader.Models
         {
             Url = url;
             Source = source;
-            // shortcut: DownloadOptions.Clone() 이 없어 JSON 왕복으로 복사, 7단계에서 Clone() 이 생기면 교체
-            Options = JsonConvert.DeserializeObject<DownloadOptions>(JsonConvert.SerializeObject(options))!;
+            Options = options.Clone();
             Options.Url = url;
         }
 

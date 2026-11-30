@@ -1,5 +1,3 @@
-using Newtonsoft.Json;
-
 namespace ytDownloader.Models
 {
     /// <summary>
@@ -33,8 +31,7 @@ namespace ytDownloader.Models
         /// <summary>영상 완료 이벤트와 그 큐 항목 옵션으로 기록을 만든다. 옵션은 복사본(Url 제외)이라 원본이 바뀌어도 기록은 그대로다</summary>
         public static HistoryRecord FromVideo(DownloadEvent.VideoDone done, DownloadOptions options, string source, DateTime finishedAtUtc)
         {
-            // shortcut: DownloadOptions.Clone() 이 없어 JSON 왕복으로 복사(QueueItem 과 같음), 7단계에서 Clone() 이 생기면 교체
-            var snapshot = JsonConvert.DeserializeObject<DownloadOptions>(JsonConvert.SerializeObject(options))!;
+            var snapshot = options.Clone();
             snapshot.Url = string.Empty;
             return new HistoryRecord
             {
