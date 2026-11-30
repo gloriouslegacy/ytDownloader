@@ -70,9 +70,9 @@ namespace ytDownloader
         }
 
         /// <summary>
-        /// 프로그램 재시작 버튼
+        /// 프로그램 재시작 버튼. 받지 않은 항목이 있으면 닫기와 같은 종료 확인(F8): 아니요 → 중단, 예 → 큐 전체 중지 후 진행 중인 yt-dlp 가 끝나면 재시작
         /// </summary>
-        private void pgRestart_Click(object sender, RoutedEventArgs e)
+        private async void pgRestart_Click(object sender, RoutedEventArgs e)
         {
             try
             {
@@ -83,12 +83,23 @@ namespace ytDownloader
                     return;
                 }
 
+                bool stopped = !_skipExitConfirm && _services.Queue.HasUnfinished;
+                if (stopped)
+                {
+                    if (!ConfirmExit())
+                        return;
+                    await WaitStopForExitAsync(_services.Queue.StopAllAsync());
+                }
+                Trace.TraceInformation($"app_restart queue_stopped={stopped}");
+
                 Process.Start(new ProcessStartInfo
                 {
                     FileName = exePath,
                     UseShellExecute = true
                 });
 
+                // 확인은 위에서 받았다 → Shutdown 이 부르는 Window_Closing 에서 다시 묻지 않는다(중지된 항목은 '일시 중지됨'으로 남음)
+                _skipExitConfirm = true;
                 Application.Current.Shutdown();
             }
             catch (Exception ex)

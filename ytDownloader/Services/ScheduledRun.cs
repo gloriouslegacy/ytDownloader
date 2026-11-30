@@ -9,7 +9,7 @@ namespace ytDownloader.Services
     /// <summary>
     /// 예약 모드 흐름 (design D7, F9): 작업 스케줄러가 `--scheduled &lt;taskName&gt;` 으로 띄운 프로세스에서 창 없이 돈다.
     /// 예약 설정 → DownloadOptions → 이 프로세스의 큐(F2) → 기록(F5, AppServices 연결) → 알림 → 예약 로그 저장 → 종료.
-    /// 업데이트 확인·종료 확인·MessageBox 는 하지 않는다(F7·F8). UI 스레드에서 부른다(AppServices 가 UI 스레드 전용)
+    /// 업데이트 확인(첫 실행 도구 설치 제외)·종료 확인·MessageBox 는 하지 않는다(F7·F8). UI 스레드에서 부른다(AppServices 가 UI 스레드 전용)
     /// </summary>
     internal static class ScheduledRun
     {
@@ -53,6 +53,8 @@ namespace ytDownloader.Services
                 IEnumerable<string> urls = string.IsNullOrWhiteSpace(s.ChannelUrl)
                     ? app.ScheduledChannels.Select(c => c.Url ?? string.Empty)
                     : [s.ChannelUrl];
+                // 첫 실행 도구 설치만(F7·F9, design D7): 설치 완료 기록이 있으면 바로 돌아오고, 실패해도 큐는 그대로 돌아 도구 없음 사유가 예약 로그에 남는다
+                await services.Updates.EnsureToolsInstalledAsync();
                 EnqueueResult r = services.Queue.Enqueue(urls, DownloadOptions.FromSchedulerSettings(s, string.Empty, isChannelMode: true), Source);
                 if (r.Added == 0)
                 {

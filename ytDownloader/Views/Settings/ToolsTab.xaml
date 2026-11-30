@@ -1,0 +1,146 @@
+<UserControl
+    x:Class="ytDownloader.Views.Settings.ToolsTab"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Loaded="ToolsTab_Loaded"
+    Unloaded="ToolsTab_Unloaded">
+
+    <!--  F7 도구 탭(prototype/settings.html #tools): 도구별 현재·최신 버전·설치 경로·[업데이트]/[설치]·폴더 열기 / 마지막 확인·지금 확인  -->
+    <StackPanel Margin="10">
+        <StackPanel.Resources>
+            <Style x:Key="Group" TargetType="Border">
+                <Setter Property="Margin" Value="0,0,0,10" />
+                <Setter Property="Padding" Value="10" />
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+            </Style>
+            <Style x:Key="ToolName" TargetType="TextBlock">
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            </Style>
+            <Style x:Key="FieldLabel" TargetType="TextBlock">
+                <Setter Property="Width" Value="80" />
+                <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+            </Style>
+            <Style x:Key="Value" TargetType="TextBlock">
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            </Style>
+            <Style x:Key="Hint" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,4,0,0" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+            </Style>
+            <!--  다운로드 중 비활성일 때도 이유 툴팁(Tools_BusyHint)을 보인다(F7)  -->
+            <Style x:Key="ToolButton" TargetType="Button">
+                <Setter Property="MinWidth" Value="80" />
+                <Setter Property="Margin" Value="6,0,0,0" />
+                <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+            </Style>
+        </StackPanel.Resources>
+
+        <!--  yt-dlp  -->
+        <Border Style="{StaticResource Group}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,6">
+                    <Button
+                        x:Name="btnYtDlp"
+                        Click="Install_Click"
+                        DockPanel.Dock="Right"
+                        Style="{StaticResource ToolButton}" />
+                    <TextBlock Style="{StaticResource ToolName}" Text="yt-dlp" />
+                    <TextBlock
+                        x:Name="txtYtDlpState"
+                        Margin="10,0,0,0"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource Value}" />
+                </DockPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Tools_CurrentVersion}" />
+                    <TextBlock x:Name="txtYtDlpCurrent" Style="{StaticResource Value}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Tools_LatestVersion}" />
+                    <TextBlock x:Name="txtYtDlpLatest" Style="{StaticResource Value}" />
+                </StackPanel>
+                <DockPanel Margin="0,4,0,0">
+                    <Button
+                        Click="OpenFolder_Click"
+                        Content="{DynamicResource Tools_OpenFolder}"
+                        DockPanel.Dock="Right"
+                        Style="{StaticResource ToolButton}" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Tools_InstallPath}" />
+                    <TextBlock x:Name="txtYtDlpPath" Style="{StaticResource Value}" />
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <!--  ffmpeg  -->
+        <Border Style="{StaticResource Group}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,6">
+                    <Button
+                        x:Name="btnFfmpeg"
+                        Click="Install_Click"
+                        DockPanel.Dock="Right"
+                        Style="{StaticResource ToolButton}" />
+                    <TextBlock Style="{StaticResource ToolName}" Text="ffmpeg" />
+                    <TextBlock
+                        x:Name="txtFfmpegState"
+                        Margin="10,0,0,0"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource Value}" />
+                </DockPanel>
+                <TextBlock
+                    Margin="0,0,0,4"
+                    Style="{StaticResource Hint}"
+                    Text="{DynamicResource Tools_FfmpegPurpose}" />
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Tools_CurrentVersion}" />
+                    <TextBlock x:Name="txtFfmpegCurrent" Style="{StaticResource Value}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Tools_LatestVersion}" />
+                    <TextBlock x:Name="txtFfmpegLatest" Style="{StaticResource Value}" />
+                </StackPanel>
+                <DockPanel Margin="0,4,0,0">
+                    <Button
+                        Click="OpenFolder_Click"
+                        Content="{DynamicResource Tools_OpenFolder}"
+                        DockPanel.Dock="Right"
+                        Style="{StaticResource ToolButton}" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Tools_InstallPath}" />
+                    <TextBlock x:Name="txtFfmpegPath" Style="{StaticResource Value}" />
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <!--  마지막 확인(성공한 확인 시각) + 이번 실행 확인 실패 표시(F7)  -->
+        <DockPanel>
+            <Button
+                x:Name="btnCheckNow"
+                Click="CheckNow_Click"
+                Content="{DynamicResource Tools_CheckNow}"
+                DockPanel.Dock="Right"
+                Style="{StaticResource ToolButton}" />
+            <TextBlock
+                VerticalAlignment="Center"
+                Style="{StaticResource FieldLabel}"
+                Text="{DynamicResource Tools_LastChecked}" />
+            <TextBlock
+                x:Name="txtLastChecked"
+                VerticalAlignment="Center"
+                Style="{StaticResource Value}" />
+            <TextBlock
+                x:Name="txtCheckFailed"
+                Margin="10,0,0,0"
+                VerticalAlignment="Center"
+                FontWeight="Bold"
+                Style="{StaticResource Value}"
+                Text="{DynamicResource Tools_CheckFailed}"
+                Visibility="Collapsed" />
+        </DockPanel>
+        <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Tools_CheckHint}" />
+    </StackPanel>
+</UserControl>

@@ -17,6 +17,8 @@ namespace ytDownloader.Services
         public bool IsPrerelease { get; set; }
         public bool IsInstalledVersion { get; set; }
         public string AssetName { get; set; } = string.Empty;
+        /// <summary>릴리스 페이지(GitHub html_url, F8 배너 [새 기능 보기])</summary>
+        public string ReleasePageUrl { get; set; } = string.Empty;
     }
 
     /// <summary>
@@ -24,19 +26,22 @@ namespace ytDownloader.Services
     /// </summary>
     public class AppUpdateService
     {
+        // GitHub API 확인 상한(design D6 외부 호출 표: 10초, 재시도 없음 — 다음 시작에 다시 확인)
+        private static readonly TimeSpan CheckTimeout = TimeSpan.FromSeconds(10);
+
         /// <summary>
         /// 로그 메시지 출력 이벤트
         /// </summary>
         public event Action<string>? LogMessage;
 
         /// <summary>
-        /// 업데이트 확인
+        /// 업데이트 확인(설치하지 않음, F7). 확인 실패면 null
         /// </summary>
         public async Task<UpdateCheckResult?> CheckForUpdateAsync()
         {
             try
             {
-                using var httpClient = new HttpClient();
+                using var httpClient = new HttpClient { Timeout = CheckTimeout };
                 httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("ytDownloader/1.0");
 
                 var response = await httpClient.GetAsync("https://api.github.com/repos/gloriouslegacy/ytDownloader/releases");
@@ -117,7 +122,8 @@ namespace ytDownloader.Services
                             DownloadUrl = assetUrl,
                             IsPrerelease = isPre,
                             IsInstalledVersion = isInstalledVersion,
-                            AssetName = assetName
+                            AssetName = assetName,
+                            ReleasePageUrl = latest["html_url"]?.ToString() ?? ""
                         };
                     }
                     else

@@ -29,17 +29,21 @@ namespace ytDownloader
         // 서비스 (AppServices 가 만든 것을 partial 들이 쓰는 이름으로 받아 둔다)
         private readonly AppServices _services;
         private readonly SettingsService _settingsService;
-        private readonly ToolUpdateService _toolUpdateService;
-        private readonly AppUpdateService _appUpdateService;
 
         // 큐 끝 트레이 알림(F2). 첫 알림 때 만든다(OnQueueDrained)
         private Notifier? _notifier;
 
         // 창 크기·위치·접힘 상태(state.json, design D5)
-        private readonly AppStateStore _stateStore = new();
+        private readonly AppStateStore _stateStore;
 
         // 현재 설정
         private AppSettings _currentSettings;
+
+        // 종료 확인(F8)을 이미 받음(이번 닫기에서 예, 또는 배너 [업데이트] 확인 뒤 종료) → 다시 묻지 않는다
+        private bool _skipExitConfirm;
+
+        // 종료 대기 중(확인 예 → 진행 중인 yt-dlp 가 끝나기를 기다림). 이때 들어온 닫기(X 재클릭·Alt+F4)는 무시한다
+        private bool _closing;
 
         /// <summary>일반 실행의 메인 창. 예약 실행(--scheduled)은 창 없이 ScheduledRun 이 돈다(App.OnStartup)</summary>
         public MainWindow()
@@ -49,8 +53,7 @@ namespace ytDownloader
             // 서비스 초기화 (로그는 대기열 탭의 로그 패널로)
             _services = new AppServices(AppendOutput, text => txtStatusBar.Text = text);
             _settingsService = _services.Settings;
-            _toolUpdateService = _services.ToolUpdates;
-            _appUpdateService = _services.AppUpdates;
+            _stateStore = _services.State;
 
             // 설정 로드 및 UI 초기화
             _currentSettings = _settingsService.LoadSettings();
@@ -72,8 +75,8 @@ namespace ytDownloader
             queueView.Log.IsExpandedChanged += (_, _) => _stateStore.Update(s => s.LogPanelExpanded = queueView.Log.IsExpanded);
             btnToggleOptions.Click += (_, _) => _stateStore.Update(s => s.OptionsExpanded = optionsEditor.Visibility == Visibility.Visible);
 
-            // 도구 및 앱 업데이트 시작(예약 실행은 이 창을 만들지 않으므로 하지 않는다, F7)
-            _ = UpdateToolsAndAppSequentiallyAsync();
+            // 시작 업데이트 확인(예약 실행은 이 창을 만들지 않으므로 하지 않는다, F7)
+            StartUpdateCheck();
         }
 
         /// <summary>
@@ -82,12 +85,15 @@ namespace ytDownloader
         private void AppendOutput(string message) => queueView.Log.Append(message);
 
         /// <summary>
-        /// 추가할 때 옵션(F4). 저장 폴더가 비었거나 만들 수 없거나 쓸 수 없으면 null → 추가 거부(원인은 FolderProbe 경고 로그)
+        /// 추가할 때 옵션(F4). 저장 폴더가 비었거나 만들 수 없거나 쓸 수 없으면 null → 추가 거부 + 폴더 배너(F8, 원인은 FolderProbe 경고 로그)
         /// </summary>
         private DownloadOptions? CurrentOptionsForEnqueue()
         {
             DownloadOptions options = optionsEditor.GetOptions();
-            return FolderProbe.CanWrite(options.SavePath, $"enqueue_{Guid.NewGuid().ToString("N")[..8]}") ? options : null;
+            if (FolderProbe.CanWrite(options.SavePath, $"enqueue_{Guid.NewGuid().ToString("N")[..8]}"))
+                return options;
+            _banners.Show(BannerKind.FolderNotWritable, options.SavePath);
+            return null;
         }
 
         /// <summary>
@@ -124,10 +130,35 @@ namespace ytDownloader
         }
 
         /// <summary>
-        /// 창 닫기 이벤트
+        /// 창 닫기(파일 &gt; 종료 포함). 대기·진행·일시 중지됨 항목이 있으면 종료 확인(F8): 아니요 → 닫지 않음(창 상태도 저장 안 함),
+        /// 예 → 큐 전체 중지. 진행 중인 yt-dlp 가 있으면 끝날 때까지 닫기를 미뤘다가 다시 닫는다(앱이 먼저 끝나면 프로세스가 남는다).
+        /// 기다리는 동안 들어온 닫기는 취소한다(대기가 끝나면 스스로 닫힘)
         /// </summary>
-        private void Window_Closing(object sender, CancelEventArgs e)
+        private async void Window_Closing(object sender, CancelEventArgs e)
         {
+            if (_closing)
+            {
+                e.Cancel = true;
+                return;
+            }
+            if (!_skipExitConfirm && _services.Queue.HasUnfinished)
+            {
+                if (!ConfirmExit())
+                {
+                    e.Cancel = true;
+                    return;
+                }
+                _skipExitConfirm = true;
+                Task stopped = _services.Queue.StopAllAsync();
+                Trace.TraceInformation($"app_exit confirmed waiting={!stopped.IsCompleted}");
+                if (!stopped.IsCompleted)
+                {
+                    e.Cancel = true;
+                    await WaitStopForExitAsync(stopped);
+                    Close();
+                    return;
+                }
+            }
             // 닫을 때는 창 크기·위치·최대화만 저장한다(D5, 실패는 로그만). 설정(테마·언어·알림·예약)은 바꿀 때 바로 저장하고, 메인 Options(이번 옵션)는 저장하지 않는다(design D4)
             Rect bounds = WindowState == WindowState.Normal ? new Rect(Left, Top, ActualWidth, ActualHeight) : RestoreBounds;
             bool maximized = WindowState == WindowState.Maximized;
@@ -141,6 +172,38 @@ namespace ytDownloader
                 s.WindowWidth = bounds.Width;
                 s.WindowHeight = bounds.Height;
             });
+        }
+
+        /// <summary>종료 확인 모달(F8, 닫기·재시작 공용). 예면 true</summary>
+        private static bool ConfirmExit()
+        {
+            if (MessageBox.Show(Loc.T("Exit_ConfirmBody"), Loc.T("Exit_ConfirmTitle"), MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+                return true;
+            Trace.TraceInformation("app_exit canceled");
+            return false;
+        }
+
+        /// <summary>
+        /// 종료 대기(닫기·재시작 공용): 큐 중지 Task 가 끝날 때까지 창을 막고 기다린다(이 동안 닫기는 Window_Closing 이 취소).
+        /// 종단: 중지 중 예외는 스택과 함께 Trace 만 남기고 종료를 이어 간다(창이 안 닫힌 채 남지 않게)
+        /// </summary>
+        private async Task WaitStopForExitAsync(Task stopped)
+        {
+            _closing = true;
+            IsEnabled = false;
+            try
+            {
+                await stopped;
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError($"app_exit stop_failed error={ex}");
+            }
+            finally
+            {
+                _closing = false;
+                IsEnabled = true;
+            }
         }
 
         // 저장 위치를 쓰려면 가상 화면과 가로·세로 각각 이만큼(DIP) 겹쳐야 한다(창을 잡아 끌 수 있게)

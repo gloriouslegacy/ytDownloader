@@ -23,6 +23,8 @@ namespace ytDownloader.Services
         private readonly IDownloader _downloader;
         private QueueItem? _current;
         private CancellationTokenSource? _cts;
+        // 마지막으로 시작한 항목 실행(끝나면 완료된 Task). StopAllAsync 가 진행 항목이 끝나기를 기다릴 때 쓴다
+        private Task _run = Task.CompletedTask;
         private StopIntent _intent;
         private bool _looping;
         private bool _isPaused;
@@ -138,6 +140,31 @@ namespace ytDownloader.Services
                 Stop(StopIntent.Pause);
         }
 
+        /// <summary>F8 종료: StopAll 후 진행 항목의 yt-dlp 가 끝날 때까지(DownloadService 종료 대기 상한까지) 기다리는 Task. 진행 항목이 없으면 완료된 Task</summary>
+        public Task StopAllAsync()
+        {
+            StopAll();
+            return _run;
+        }
+
+        /// <summary>
+        /// F8 [폴더 바꾸기]: 대기·실패·건너뜀 항목 중 저장 폴더가 fromFolder 인(끝 구분자·대소문자 무시) 항목의 저장 폴더를 toFolder 로 바꾼다. 바꾼 개수.
+        /// 항목 Options 는 그 항목 전용 복사본(QueueItem 생성자)이라 제자리에서 바꿔도 다른 항목·기본값에 번지지 않는다
+        /// </summary>
+        public int ChangeSavePath(string fromFolder, string toFolder)
+        {
+            string from = Path.TrimEndingDirectorySeparator(fromFolder);
+            int changed = 0;
+            foreach (QueueItem item in Items.Where(i => i.State is QueueItemState.Waiting or QueueItemState.Failed or QueueItemState.Skipped
+                && string.Equals(Path.TrimEndingDirectorySeparator(i.Options.SavePath), from, StringComparison.OrdinalIgnoreCase)))
+            {
+                item.Options.SavePath = toFolder;
+                changed++;
+            }
+            Trace.TraceInformation($"queue_change_save_path changed={changed}");
+            return changed;
+        }
+
         /// <summary>F3 재개: 일시정지 해제 → '일시 중지됨' 항목 먼저, 그다음 맨 위 '대기'</summary>
         public void Resume()
         {
@@ -188,7 +215,8 @@ namespace ytDownloader.Services
                 while (Next() is QueueItem item)
                 {
                     ran = true;
-                    await RunItemAsync(item);
+                    _run = RunItemAsync(item);
+                    await _run;
                 }
             }
             finally

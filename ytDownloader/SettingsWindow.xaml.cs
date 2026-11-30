@@ -38,6 +38,12 @@ namespace ytDownloader
             _appliedDefaults = defaultsEditor.GetOptions();
         }
 
+        /// <summary>도구 탭(F7)까지 연결하는 생성자: 도구 상태·큐·설치는 AppServices 에서 받는다</summary>
+        internal SettingsWindow(AppServices services, AppSettings current) : this(services.Settings, current)
+        {
+            toolsTab.Initialize(services, ShowStatus);
+        }
+
         /// <summary>정보 탭을 연 채로 보여 줄 때(메뉴 '정보', design 5-1)</summary>
         public void SelectAboutTab() => tabs.SelectedItem = aboutTab;
 

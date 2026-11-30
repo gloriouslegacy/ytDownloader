@@ -1,0 +1,88 @@
+<UserControl
+    x:Class="ytDownloader.Views.BannerHost"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  F8 배너(prototype/main.html .bn): 아이콘 · 문구(+실패 문구) · 동작 버튼 · 닫기. BannerService 의 보이는 배너만 표시  -->
+    <StackPanel>
+        <StackPanel.Resources>
+            <Style x:Key="Banner" TargetType="Border">
+                <Setter Property="Margin" Value="0,0,0,6" />
+                <Setter Property="Padding" Value="10,6" />
+                <Setter Property="Background" Value="{DynamicResource SecondaryBackgroundBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Style>
+            <Style x:Key="Icon" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,0,10,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            </Style>
+            <Style x:Key="Message" TargetType="TextBlock">
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            </Style>
+            <Style x:Key="Error" TargetType="TextBlock">
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            </Style>
+            <Style x:Key="Action" TargetType="Button">
+                <Setter Property="Margin" Value="10,0,0,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="Close" TargetType="Button">
+                <Setter Property="Margin" Value="10,0,0,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Content" Value="✕" />
+                <Setter Property="ToolTip" Value="{DynamicResource Button_Close}" />
+            </Style>
+        </StackPanel.Resources>
+
+        <!--  도구 미설치 [설치]  -->
+        <Border x:Name="bnTool" Style="{StaticResource Banner}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="!" />
+                <Button Click="Close_Click" DockPanel.Dock="Right" Style="{StaticResource Close}" Tag="ToolMissing" />
+                <Button x:Name="btnInstall" Click="Install_Click" Content="{DynamicResource Tools_Install}" DockPanel.Dock="Right" Style="{StaticResource Action}" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="txtTool" Style="{StaticResource Message}" />
+                    <TextBlock x:Name="txtToolError" Style="{StaticResource Error}" Visibility="Collapsed" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!--  앱 새 버전 [업데이트] [새 기능 보기]  -->
+        <Border x:Name="bnApp" Style="{StaticResource Banner}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="i" />
+                <Button Click="Close_Click" DockPanel.Dock="Right" Style="{StaticResource Close}" Tag="AppUpdate" />
+                <Button Click="WhatsNew_Click" Content="{DynamicResource Banner_WhatsNew}" DockPanel.Dock="Right" Style="{StaticResource Action}" />
+                <Button x:Name="btnUpdate" Click="Update_Click" Content="{DynamicResource Tools_Update}" DockPanel.Dock="Right" Style="{StaticResource Action}" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="txtApp" Style="{StaticResource Message}" />
+                    <TextBlock x:Name="txtAppError" Style="{StaticResource Error}" Visibility="Collapsed" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!--  저장 폴더 쓰기 불가 [폴더 바꾸기]  -->
+        <Border x:Name="bnFolder" Style="{StaticResource Banner}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="!" />
+                <Button Click="Close_Click" DockPanel.Dock="Right" Style="{StaticResource Close}" Tag="FolderNotWritable" />
+                <Button Click="ChangeFolder_Click" Content="{DynamicResource Banner_ChangeFolder}" DockPanel.Dock="Right" Style="{StaticResource Action}" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="txtFolder" Style="{StaticResource Message}" />
+                    <TextBlock x:Name="txtFolderError" Style="{StaticResource Error}" Visibility="Collapsed" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

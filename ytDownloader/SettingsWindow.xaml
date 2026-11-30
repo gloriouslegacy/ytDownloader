@@ -49,8 +49,10 @@
                 </ScrollViewer>
             </TabItem>
 
-            <!--  도구(F7): 9단계 ToolsTab 자리  -->
-            <TabItem Header="{DynamicResource Settings_Tab_Tools}" />
+            <!--  도구(F7): AppServices 를 받는 생성자에서만 연결된다  -->
+            <TabItem Header="{DynamicResource Settings_Tab_Tools}">
+                <settings:ToolsTab x:Name="toolsTab" />
+            </TabItem>
 
             <TabItem x:Name="aboutTab" Header="{DynamicResource Settings_Tab_About}">
                 <settings:AboutView x:Name="aboutView" />

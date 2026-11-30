@@ -20,11 +20,11 @@ namespace ytDownloader
         // ===== 메뉴 이벤트 핸들러 (구성 F10) =====
 
         /// <summary>
-        /// 메뉴: 종료
+        /// 메뉴: 종료. 창 닫기와 같은 길(Window_Closing 의 종료 확인, F8)
         /// </summary>
         private void MenuExit_Click(object sender, RoutedEventArgs e)
         {
-            Application.Current.Shutdown();
+            Close();
         }
 
         /// <summary>메뉴: 설정 열기(Ctrl+,)</summary>
@@ -47,7 +47,7 @@ namespace ytDownloader
                 _settingsWindow.Activate();
                 return _settingsWindow;
             }
-            _settingsWindow = new SettingsWindow(_settingsService, _currentSettings) { Owner = this };
+            _settingsWindow = new SettingsWindow(_services, _currentSettings) { Owner = this };
             _settingsWindow.SettingsChanged += OnSettingsChanged;
             _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             _settingsWindow.Show();

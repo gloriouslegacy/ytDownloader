@@ -12,11 +12,12 @@ namespace ytDownloader.Services
     internal sealed class AppServices
     {
         public SettingsService Settings { get; } = new();
-        public ToolUpdateService ToolUpdates { get; } = new();
         public AppUpdateService AppUpdates { get; } = new();
         public DownloadService Downloader { get; } = new();
         public QueueRunner Queue { get; }
         public HistoryStore History { get; } = new();
+        public AppStateStore State { get; } = new();
+        public UpdateChecker Updates { get; }
         public AppLog Log { get; }
 
         /// <summary>완료된 영상이 기록에 추가됨(F5, 기록 탭 목록 갱신)</summary>
@@ -32,11 +33,11 @@ namespace ytDownloader.Services
             Log = new AppLog(writeLog);
             Queue = new QueueRunner(Downloader);
             Queue.VideoCompleted += AddHistory;
+            Updates = new UpdateChecker(AppUpdates, State, Queue, () => DateTime.UtcNow);
             // 시작 시 1회 읽기(design D3). 읽기 실패는 저장소가 Trace 로 남기고 빈 기록으로 계속한다
             History.Load();
             ReportHistory(saved: true);
 
-            ToolUpdates.LogMessage += writeLog;
             AppUpdates.LogMessage += writeLog;
             Queue.LogWritten += (_, entry) => Log.Write(entry);
         }
