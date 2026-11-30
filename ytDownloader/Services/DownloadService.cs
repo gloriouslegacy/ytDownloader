@@ -225,31 +225,5 @@ namespace ytDownloader.Services
                 return false;
             }
         }
-
-        // ── 호환(임시) ──
-        // shortcut: 기존 호출 형태 유지 — MainWindow 생성자의 이벤트 구독, MainWindow.Scheduled.cs 의 await StartDownloadAsync. 6단계(ScheduledRun)에서 이 구역 삭제
-
-        /// <summary>호환: yt-dlp 원문 로그 줄</summary>
-        public event Action<string>? LogMessage;
-
-        /// <summary>호환: 로그 외 실행 이벤트(Progress·VideoDone)</summary>
-        public event EventHandler<DownloadEvent>? ProgressChanged;
-
-        /// <summary>호환: 실행이 끝나면 결과와 함께 1회(결과 무관)</summary>
-        public event EventHandler<DownloadResult>? DownloadCompleted;
-
-        /// <summary>호환: 취소 없이 RunAsync 1회. UI 스레드에서 부른다(Progress 가 이벤트를 그 스레드로 보낸다)</summary>
-        public async Task StartDownloadAsync(DownloadOptions options)
-        {
-            var events = new Progress<DownloadEvent>(ev =>
-            {
-                if (ev is DownloadEvent.Log { Entry.Text: string text })
-                    LogMessage?.Invoke(text);
-                else
-                    ProgressChanged?.Invoke(this, ev);
-            });
-            DownloadResult result = await RunAsync(options, Guid.NewGuid().ToString("N")[..8], events, CancellationToken.None);
-            DownloadCompleted?.Invoke(this, result);
-        }
     }
 }

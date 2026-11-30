@@ -353,4 +353,19 @@
     <system:String x:Key="History_CorruptRecovered">기록 파일이 손상되어 새로 시작합니다. 이전 파일은 .bak 으로 남겼습니다.</system:String>
     <system:String x:Key="History_Requeued">다시 큐에 넣었습니다. 대기열 탭에서 확인하세요.</system:String>
     <system:String x:Key="History_RequeueDuplicate">같은 URL·포맷 항목이 이미 대기열에 있어 넣지 않았습니다.</system:String>
+
+    <!--  트레이 알림 (Services/Notifier)  -->
+    <system:String x:Key="Notify_Tooltip">ytDownloader</system:String>
+    <system:String x:Key="Notify_QueueFinishedTitle">다운로드가 모두 끝났습니다</system:String>
+    <system:String x:Key="Notify_QueueFinished">완료 {0} · 실패 {1}</system:String>
+    <system:String x:Key="Notify_ScheduledFinishedTitle">예약 다운로드가 끝났습니다</system:String>
+    <system:String x:Key="Notify_ScheduledFinished">{0} · 완료 {1} · 실패 {2}</system:String>
+
+    <!--  예약 실행 로그 (Services/ScheduledRun)  -->
+    <system:String x:Key="Scheduled_Started">예약 실행 시작: {0}</system:String>
+    <system:String x:Key="Scheduled_SettingsNotFound">예약 설정을 찾을 수 없어 종료합니다: {0}</system:String>
+    <system:String x:Key="Scheduled_NoValidUrl">예약 URL이 비었거나 잘못되어 받지 않고 종료합니다.</system:String>
+    <system:String x:Key="Scheduled_InvalidUrlSkipped">잘못된 예약 URL {0}개를 건너뛰었습니다.</system:String>
+    <system:String x:Key="Scheduled_Finished">예약 다운로드 끝: 완료 {0} · 실패 {1}</system:String>
+    <system:String x:Key="Scheduled_RunFailed">예약 실행 중 오류가 발생했습니다 ({0}: {1})</system:String>
 </ResourceDictionary>

@@ -1,6 +1,7 @@
 ﻿using System.Configuration;
 using System.Data;
 using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using ytDownloader.Services;
 
@@ -50,21 +51,33 @@ namespace ytDownloader
                 }
             }
 
-            // 스케줄러 모드 확인 (헤드리스 모드)
-            bool isScheduledMode = e.Args != null && e.Args.Length > 0 && e.Args[0] == "--scheduled";
+            SetWorkingDirectoryToExe();
 
-            // MainWindow 생성 및 표시 (명령줄 인수 전달)
-            var mainWindow = new MainWindow(e.Args ?? Array.Empty<string>());
-
-            if (isScheduledMode)
+            // 예약 모드(작업 스케줄러가 `--scheduled <taskName>` 으로 실행, design D7): 창 없이 ScheduledRun 만 돌고 끝나면 앱을 종료한다
+            if (e.Args.Length > 0 && e.Args[0] == "--scheduled")
             {
-                // 헤드리스 모드: 창을 숨김 상태로 시작
-                mainWindow.WindowState = WindowState.Minimized;
-                mainWindow.ShowInTaskbar = false;
-                mainWindow.Visibility = Visibility.Hidden;
+                _ = ScheduledRun.RunAsync(e.Args.Length > 1 ? e.Args[1] : null);
+                return;
             }
 
-            mainWindow.Show();
+            new MainWindow().Show();
+        }
+
+        /// <summary>
+        /// 작업 디렉터리를 실행 파일 폴더로(작업 스케줄러 실행 시 System32 에서 시작한다). 실패하면 원래 디렉터리로 계속한다
+        /// </summary>
+        private static void SetWorkingDirectoryToExe()
+        {
+            try
+            {
+                string? exeDir = Path.GetDirectoryName(Environment.ProcessPath);
+                if (!string.IsNullOrWhiteSpace(exeDir))
+                    Directory.SetCurrentDirectory(exeDir);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                Trace.TraceWarning($"working_directory_set_failed error={ex}");
+            }
         }
 
         /// <summary>

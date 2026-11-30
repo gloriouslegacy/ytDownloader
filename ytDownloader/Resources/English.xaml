@@ -353,4 +353,19 @@
     <system:String x:Key="History_CorruptRecovered">The history file was damaged, so history starts fresh. The old file was kept as .bak.</system:String>
     <system:String x:Key="History_Requeued">Re-queued. See the Queue tab.</system:String>
     <system:String x:Key="History_RequeueDuplicate">Not added: the same URL and format is already in the queue.</system:String>
+
+    <!--  Tray notification (Services/Notifier)  -->
+    <system:String x:Key="Notify_Tooltip">ytDownloader</system:String>
+    <system:String x:Key="Notify_QueueFinishedTitle">All downloads finished</system:String>
+    <system:String x:Key="Notify_QueueFinished">Completed {0} · Failed {1}</system:String>
+    <system:String x:Key="Notify_ScheduledFinishedTitle">Scheduled download finished</system:String>
+    <system:String x:Key="Notify_ScheduledFinished">{0} · Completed {1} · Failed {2}</system:String>
+
+    <!--  Scheduled run log (Services/ScheduledRun)  -->
+    <system:String x:Key="Scheduled_Started">Scheduled run started: {0}</system:String>
+    <system:String x:Key="Scheduled_SettingsNotFound">Schedule settings not found. Exiting: {0}</system:String>
+    <system:String x:Key="Scheduled_NoValidUrl">The schedule URL is empty or invalid. Exiting without downloading.</system:String>
+    <system:String x:Key="Scheduled_InvalidUrlSkipped">Skipped {0} invalid schedule URL(s).</system:String>
+    <system:String x:Key="Scheduled_Finished">Scheduled download finished: {0} completed · {1} failed</system:String>
+    <system:String x:Key="Scheduled_RunFailed">An error occurred during the scheduled run ({0}: {1})</system:String>
 </ResourceDictionary>

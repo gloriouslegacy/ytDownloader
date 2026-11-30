@@ -31,60 +31,23 @@ namespace ytDownloader
         private readonly SettingsService _settingsService;
         private readonly ToolUpdateService _toolUpdateService;
         private readonly AppUpdateService _appUpdateService;
-        private readonly DownloadService _downloadService;
-        private readonly AppLog _appLog;
+
+        // 큐 끝 트레이 알림(F2). 첫 알림 때 만든다(OnQueueDrained)
+        private Notifier? _notifier;
 
         // 현재 설정
         private AppSettings _currentSettings;
 
-        // 스케줄러 모드 플래그
-        private bool _isScheduledMode = false;
-        private string? _scheduledTaskName = null;
-
-        public MainWindow(string[]? args = null)
+        /// <summary>일반 실행의 메인 창. 예약 실행(--scheduled)은 창 없이 ScheduledRun 이 돈다(App.OnStartup)</summary>
+        public MainWindow()
         {
             InitializeComponent();
-
-            // 명령줄 인수 처리 (스케줄러에서 실행 시)
-            if (args != null && args.Length > 0 && args[0] == "--scheduled")
-            {
-                _isScheduledMode = true;
-                // taskName이 두 번째 인자로 전달된 경우
-                if (args.Length > 1)
-                {
-                    _scheduledTaskName = args[1];
-                }
-            }
-
-            // 작업 디렉토리를 실행 파일 디렉토리로 설정 (스케줄러 실행 시 필요)
-            try
-            {
-                string exePath = Process.GetCurrentProcess().MainModule?.FileName ?? "";
-                if (!string.IsNullOrWhiteSpace(exePath))
-                {
-                    string? exeDir = Path.GetDirectoryName(exePath);
-                    if (!string.IsNullOrWhiteSpace(exeDir))
-                    {
-                        Directory.SetCurrentDirectory(exeDir);
-                    }
-                }
-            }
-            catch
-            {
-                // 작업 디렉토리 설정 실패 시 무시
-            }
 
             // 서비스 초기화 (로그는 대기열 탭의 로그 패널로)
             _services = new AppServices(AppendOutput, text => txtStatusBar.Text = text);
             _settingsService = _services.Settings;
             _toolUpdateService = _services.ToolUpdates;
             _appUpdateService = _services.AppUpdates;
-            _downloadService = _services.Downloader;
-            _appLog = _services.Log;
-
-            // 호환 이벤트 구독(예약 경로). shortcut: 6단계 ScheduledRun 으로 바뀌면 삭제
-            _downloadService.ProgressChanged += OnDownloadProgressChanged;
-            _downloadService.DownloadCompleted += OnDownloadCompleted;
 
             // 설정 로드 및 UI 초기화
             _currentSettings = _settingsService.LoadSettings();
@@ -102,17 +65,33 @@ namespace ytDownloader
             // 키보드 단축키 설정
             SetupKeyboardShortcuts();
 
-            // 스케줄러 모드가 아닐 때만 도구 및 앱 업데이트 시작
-            // (예약 실행 시 업데이트로 인한 지연 방지)
-            if (!_isScheduledMode)
+            // 도구 및 앱 업데이트 시작(예약 실행은 이 창을 만들지 않으므로 하지 않는다, F7)
+            _ = UpdateToolsAndAppSequentiallyAsync();
+        }
+
+        /// <summary>
+        /// 로그 출력 (대기열 탭의 로그 패널, 다른 스레드에서 불러도 된다)
+        /// </summary>
+        private void AppendOutput(string message) => queueView.Log.Append(message);
+
+        /// <summary>
+        /// 큐가 모두 끝남(F2) → 알림 켬이면 트레이 풍선(완료 n · 실패 n).
+        /// 알림 경계: 트레이 아이콘을 못 만들면 경고만 남기고 이번 알림을 건너뛴다(다음 알림 때 다시 시도)
+        /// </summary>
+        private void OnQueueDrained(int completed, int failed)
+        {
+            if (!_currentSettings.EnableNotification)
+                return;
+            try
             {
-                _ = UpdateToolsAndAppSequentiallyAsync();
+                _notifier ??= new Notifier();
             }
-            else
+            catch (Exception ex) when (ex is ArgumentException or Win32Exception or FileNotFoundException)
             {
-                // 자동 실행 모드 (모든 초기화가 완료된 후 실행)
-                AutoExecuteScheduledDownloads();
+                Trace.TraceWarning($"notify_skip reason=notifier_create_failed error={ex}");
+                return;
             }
+            _notifier.ShowQueueFinished(completed, failed);
         }
 
         /// <summary>
@@ -134,6 +113,13 @@ namespace ytDownloader
         private void Window_Closing(object sender, CancelEventArgs e)
         {
             // 설정은 실시간으로 저장되므로 추가 작업 불필요
+        }
+
+        /// <summary>창이 닫힘 → 트레이 아이콘 정리</summary>
+        protected override void OnClosed(EventArgs e)
+        {
+            _notifier?.Dispose();
+            base.OnClosed(e);
         }
 
         // ===== 예약 다운로드 =====
